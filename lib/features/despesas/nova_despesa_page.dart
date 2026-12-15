@@ -36,6 +36,12 @@ class NovaDespesaPage extends StatefulWidget {
   final String? initialLitros;
   final String? initialKm;
   final String? initialCombustivel;
+  final String? initialNumeroNota;
+  final String? initialValorLitro;
+  final bool? initialTanqueCheio;
+  final bool? initialPagoPeloMotorista;
+  final String? initialTipoRefeicao;
+  final DateTime? initialDataDespesa;
 
   const NovaDespesaPage({
     super.key,
@@ -48,6 +54,12 @@ class NovaDespesaPage extends StatefulWidget {
     this.initialLitros,
     this.initialKm,
     this.initialCombustivel,
+    this.initialNumeroNota,
+    this.initialValorLitro,
+    this.initialTanqueCheio,
+    this.initialPagoPeloMotorista,
+    this.initialTipoRefeicao,
+    this.initialDataDespesa,
   });
 
   @override
@@ -57,10 +69,17 @@ class NovaDespesaPage extends StatefulWidget {
 class _NovaDespesaPageState extends State<NovaDespesaPage> {
   CategoriaDespesa? _categoria;
   File? _comprovanteFile;
-  bool _fotoTiradaNoApp = true;
+  bool _fotoTiradaNoApp = false;
   double _valorTotal = 0.0;
+  DateTime _dataDespesa = DateTime.now();
+  bool _tanqueCheio = true;
+  bool _pagoPeloMotorista = false;
+  String? _tipoRefeicao;
+  bool _syncingValorLitro = false;
 
   final TextEditingController _valorController = TextEditingController();
+  final TextEditingController _valorLitroController = TextEditingController();
+  final TextEditingController _numeroNotaController = TextEditingController();
   final TextEditingController _localController = TextEditingController();
   final TextEditingController _descricaoController = TextEditingController();
   final TextEditingController _litrosController = TextEditingController();
@@ -69,19 +88,36 @@ class _NovaDespesaPageState extends State<NovaDespesaPage> {
   String _tipoCombustivel = 'DIESEL_S10';
   bool _combustivelInicializado = false;
 
+  static const List<String> _tiposRefeicao = [
+    'Café da manhã',
+    'Almoço',
+    'Janta',
+    'Lanche',
+    'Outro',
+  ];
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    // Inicializa o combustível padrão com base nas preferências cadastradas do veículo
+    // Inicializa o combustível padrão com base no veículo real da viagem (suporta Diesel, Gasolina, Etanol e null)
     if (!_combustivelInicializado) {
       _combustivelInicializado = true;
       if (widget.initialCombustivel == null || widget.initialCombustivel!.isEmpty) {
         final authVM = context.read<AuthViewModel>();
-        final veiculo = authVM.currentVehicle;
+        final homeVM = context.read<HomeViewModel>();
+        final viagemAtiva = homeVM.todasViagens.where((v) => v.status == 'em_andamento').firstOrNull;
+        final targetId = widget.viagemId ?? viagemAtiva?.uuid;
+        final viagemObj = homeVM.todasViagens.cast<ViagemCollection?>().firstWhere(
+              (v) => v?.uuid == targetId,
+              orElse: () => null,
+            );
+        final veiculo = authVM.findVehicleById(viagemObj?.veiculoId);
         final pref = veiculo?['combustivel_preferencial']?.toString().toUpperCase();
-        if (pref != null && pref.isNotEmpty) {
-          final isDiesel = pref == 'DIESEL_S10' || pref == 'DIESEL_S500';
-          _tipoCombustivel = isDiesel ? pref : 'GASOLINA';
+        final opcoes = NovaDespesaSeletorCombustivel.obterOpcoesCombustivel(pref);
+        if (pref != null && opcoes.contains(pref)) {
+          _tipoCombustivel = pref;
+        } else {
+          _tipoCombustivel = opcoes.first;
         }
       }
     }
@@ -121,6 +157,24 @@ class _NovaDespesaPageState extends State<NovaDespesaPage> {
     if (widget.initialCombustivel?.isNotEmpty ?? false) {
       _tipoCombustivel = widget.initialCombustivel!;
     }
+    if (widget.initialNumeroNota?.isNotEmpty ?? false) {
+      _numeroNotaController.text = widget.initialNumeroNota!;
+    }
+    if (widget.initialValorLitro?.isNotEmpty ?? false) {
+      _valorLitroController.text = widget.initialValorLitro!;
+    }
+    if (widget.initialTanqueCheio != null) {
+      _tanqueCheio = widget.initialTanqueCheio!;
+    }
+    if (widget.initialPagoPeloMotorista != null) {
+      _pagoPeloMotorista = widget.initialPagoPeloMotorista!;
+    }
+    if (widget.initialTipoRefeicao?.isNotEmpty ?? false) {
+      _tipoRefeicao = widget.initialTipoRefeicao!;
+    }
+    if (widget.initialDataDespesa != null) {
+      _dataDespesa = widget.initialDataDespesa!;
+    }
   }
 
   // Recupera comprovante pendente caso a câmera externa tenha reiniciado o processo
@@ -137,11 +191,64 @@ class _NovaDespesaPageState extends State<NovaDespesaPage> {
   @override
   void dispose() {
     _valorController.dispose();
+    _valorLitroController.dispose();
+    _numeroNotaController.dispose();
     _localController.dispose();
     _descricaoController.dispose();
     _litrosController.dispose();
     _kmAtualController.dispose();
     super.dispose();
+  }
+
+  void _recalcularValorLitroDeTotal() {
+    if (_syncingValorLitro) return;
+    final litros = NovaDespesaFormValidator.parseNumero(_litrosController.text);
+    if (litros != null && litros > 0 && _valorTotal > 0) {
+      _syncingValorLitro = true;
+      _valorLitroController.text = (_valorTotal / litros).toStringAsFixed(4).replaceAll('.', ',');
+      _syncingValorLitro = false;
+    }
+  }
+
+  void _recalcularTotalDeValorLitro(String texto) {
+    if (_syncingValorLitro) return;
+    final vl = NovaDespesaFormValidator.parseNumero(texto);
+    final litros = NovaDespesaFormValidator.parseNumero(_litrosController.text);
+    if (vl != null && vl > 0 && litros != null && litros > 0) {
+      _syncingValorLitro = true;
+      final total = double.parse((vl * litros).toStringAsFixed(2));
+      _valorTotal = total;
+      final formatter = NumberFormat.currency(locale: 'pt_BR', symbol: '', decimalDigits: 2);
+      _valorController.text = formatter.format(total).trim();
+      _syncingValorLitro = false;
+    }
+  }
+
+  Future<void> _selecionarDataHoraDespesa() async {
+    final now = DateTime.now();
+    final pickedDate = await showDatePicker(
+      context: context,
+      initialDate: _dataDespesa,
+      firstDate: DateTime(now.year - 2),
+      lastDate: now.add(const Duration(days: 1)),
+    );
+    if (pickedDate == null || !mounted) return;
+
+    final pickedTime = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.fromDateTime(_dataDespesa),
+    );
+    if (!mounted) return;
+
+    setState(() {
+      _dataDespesa = DateTime(
+        pickedDate.year,
+        pickedDate.month,
+        pickedDate.day,
+        pickedTime?.hour ?? _dataDespesa.hour,
+        pickedTime?.minute ?? _dataDespesa.minute,
+      );
+    });
   }
 
   // Trata a navegação de retorno (gesto do Android e botão voltar do AppBar)
@@ -159,7 +266,15 @@ class _NovaDespesaPageState extends State<NovaDespesaPage> {
     final colors = context.colors;
     final homeVM = context.watch<HomeViewModel>();
     final authVM = context.watch<AuthViewModel>();
-    final veiculo = authVM.currentVehicle;
+    final viagemAtiva = homeVM.todasViagens.where((v) => v.status == 'em_andamento').firstOrNull;
+    final targetViagemId = widget.viagemId ?? viagemAtiva?.uuid;
+
+    final ViagemCollection? viagemObj = homeVM.todasViagens.cast<ViagemCollection?>().firstWhere(
+          (v) => v?.uuid == targetViagemId,
+          orElse: () => null,
+        );
+
+    final veiculo = authVM.findVehicleById(viagemObj?.veiculoId);
 
     double? capacidadeTanque;
     double? capacidadeArla;
@@ -176,13 +291,10 @@ class _NovaDespesaPageState extends State<NovaDespesaPage> {
       }
     }
 
-    final viagemAtiva = homeVM.ultimasViagens.where((v) => v.status == 'em_andamento').firstOrNull;
-    final targetViagemId = widget.viagemId ?? viagemAtiva?.uuid;
-
-    final ViagemCollection? viagemObj = homeVM.ultimasViagens.cast<ViagemCollection?>().firstWhere(
-          (v) => v?.uuid == targetViagemId,
-          orElse: () => null,
-        );
+    final opcoesPermitidas = NovaDespesaSeletorCombustivel.obterOpcoesCombustivel(combustivelPreferencial);
+    final String tipoCombustivelEfetivo = opcoesPermitidas.contains(_tipoCombustivel)
+        ? _tipoCombustivel
+        : opcoesPermitidas.first;
 
     final bool canPopDireto = _categoria == null || widget.initialCategoria != null;
 
@@ -232,6 +344,9 @@ class _NovaDespesaPageState extends State<NovaDespesaPage> {
                               capacidadeTanque: capacidadeTanque,
                               capacidadeArla: capacidadeArla,
                               combustivelPreferencial: combustivelPreferencial,
+                              tipoCombustivelEfetivo: tipoCombustivelEfetivo,
+                              exigirNumeroNota: authVM.exigirNumeroNotaAbastecimento,
+                              exigirComprovante: authVM.exigirComprovanteFoto,
                             ),
                 ),
               ),
@@ -278,9 +393,13 @@ class _NovaDespesaPageState extends State<NovaDespesaPage> {
     required double? capacidadeTanque,
     required double? capacidadeArla,
     required String? combustivelPreferencial,
+    required String tipoCombustivelEfetivo,
+    required bool exigirNumeroNota,
+    required bool exigirComprovante,
   }) {
     final despesaVM = context.watch<DespesaViewModel>();
     final isAbastecimento = _categoria == CategoriaDespesa.abastecimento;
+    final isAlimentacao = _categoria == CategoriaDespesa.alimentacao;
 
     final erroValor = NovaDespesaFormValidator.validarValorEmTempoReal(
       valorTotal: _valorTotal,
@@ -289,7 +408,7 @@ class _NovaDespesaPageState extends State<NovaDespesaPage> {
     final erroLitros = NovaDespesaFormValidator.validarLitrosEmTempoReal(
       categoria: _categoria,
       textoLitros: _litrosController.text,
-      tipoCombustivel: _tipoCombustivel,
+      tipoCombustivel: tipoCombustivelEfetivo,
       capacidadeTanque: capacidadeTanque,
       capacidadeArla: capacidadeArla,
     );
@@ -303,22 +422,30 @@ class _NovaDespesaPageState extends State<NovaDespesaPage> {
       valorTotal: _valorTotal,
       textoLitros: _litrosController.text,
       textoKm: _kmAtualController.text,
-      tipoCombustivel: _tipoCombustivel,
+      tipoCombustivel: tipoCombustivelEfetivo,
       viagem: viagemObj,
       capacidadeTanque: capacidadeTanque,
       capacidadeArla: capacidadeArla,
       combustivelPreferencial: combustivelPreferencial,
+      textoNumeroNota: _numeroNotaController.text,
+      exigirNumeroNota: exigirNumeroNota,
+      exigirComprovante: exigirComprovante,
+      temComprovante: _comprovanteFile != null,
     );
     final motivoBloqueio = NovaDespesaFormValidator.obterMensagemBloqueio(
       categoria: _categoria,
       valorTotal: _valorTotal,
       textoLitros: _litrosController.text,
       textoKm: _kmAtualController.text,
-      tipoCombustivel: _tipoCombustivel,
+      tipoCombustivel: tipoCombustivelEfetivo,
       viagem: viagemObj,
       capacidadeTanque: capacidadeTanque,
       capacidadeArla: capacidadeArla,
       combustivelPreferencial: combustivelPreferencial,
+      textoNumeroNota: _numeroNotaController.text,
+      exigirNumeroNota: exigirNumeroNota,
+      exigirComprovante: exigirComprovante,
+      temComprovante: _comprovanteFile != null,
     );
 
     return Column(
@@ -336,7 +463,10 @@ class _NovaDespesaPageState extends State<NovaDespesaPage> {
           controller: _valorController,
           helperText: NovaDespesaFieldHelper.obterHelperValor(_categoria),
           errorText: erroValor,
-          onValueChanged: (val) => setState(() => _valorTotal = val),
+          onValueChanged: (val) => setState(() {
+            _valorTotal = val;
+            if (isAbastecimento) _recalcularValorLitroDeTotal();
+          }),
         ),
         const SizedBox(height: AppSpacing.xl),
 
@@ -350,7 +480,7 @@ class _NovaDespesaPageState extends State<NovaDespesaPage> {
                   icon: LucideIcons.fuel,
                   controller: _litrosController,
                   hintText: '0,00',
-                  helperText: _tipoCombustivel == 'ARLA_32'
+                  helperText: tipoCombustivelEfetivo == 'ARLA_32'
                       ? ((capacidadeArla != null && capacidadeArla > 0)
                           ? 'Máx. ${capacidadeArla == capacidadeArla.toInt() ? capacidadeArla.toInt() : capacidadeArla.toStringAsFixed(1).replaceAll('.', ',')} L (Arla 32)'
                           : 'Máx. 150 L (Arla 32)')
@@ -358,7 +488,9 @@ class _NovaDespesaPageState extends State<NovaDespesaPage> {
                           ? 'Máx. ${capacidadeTanque == capacidadeTanque.toInt() ? capacidadeTanque.toInt() : capacidadeTanque.toStringAsFixed(1).replaceAll('.', ',')} L (tanque)'
                           : null),
                   errorText: erroLitros,
-                  onChanged: (_) => setState(() {}),
+                  onChanged: (_) => setState(() {
+                    _recalcularValorLitroDeTotal();
+                  }),
                 ),
               ),
               const SizedBox(width: AppSpacing.md),
@@ -374,14 +506,128 @@ class _NovaDespesaPageState extends State<NovaDespesaPage> {
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.xl),
+          const SizedBox(height: AppSpacing.md),
+          LabeledInputField(
+            label: r'Valor por litro (R$/L — até 4 casas decimais)',
+            icon: LucideIcons.circleDollarSign,
+            controller: _valorLitroController,
+            hintText: 'Ex: 6,3899',
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            onChanged: (val) => setState(() {
+              _recalcularTotalDeValorLitro(val);
+            }),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          SwitchListTile.adaptive(
+            value: _tanqueCheio,
+            contentPadding: EdgeInsets.zero,
+            title: Text(
+              'Tanque cheio (completou o tanque)',
+              style: GoogleFonts.lexend(
+                fontSize: 13,
+                fontWeight: FontWeight.w500,
+                color: colors.textPrimary,
+              ),
+            ),
+            subtitle: Text(
+              'Ajuda a apurar a média exata de consumo por trecho',
+              style: GoogleFonts.lexend(fontSize: 11, color: colors.textMuted),
+            ),
+            activeThumbColor: colors.primary,
+            onChanged: (v) => setState(() => _tanqueCheio = v),
+          ),
+          const SizedBox(height: AppSpacing.md),
           NovaDespesaSeletorCombustivel(
-            tipoCombustivel: _tipoCombustivel,
+            tipoCombustivel: tipoCombustivelEfetivo,
             combustivelPreferencial: combustivelPreferencial,
             onChanged: (val) => setState(() => _tipoCombustivel = val),
           ),
           const SizedBox(height: AppSpacing.xl),
         ],
+
+        if (isAlimentacao) ...[
+          DropdownButtonFormField<String?>(
+            initialValue: _tipoRefeicao,
+            isExpanded: true,
+            dropdownColor: colors.cardBackground,
+            decoration: InputDecoration(
+              labelText: 'Tipo de refeição (opcional)',
+              labelStyle: GoogleFonts.lexend(fontSize: 12, color: colors.textMuted),
+              filled: true,
+              fillColor: colors.inputBackground,
+              border: OutlineInputBorder(
+                borderRadius: AppRadius.mdRadius,
+                borderSide: BorderSide(color: colors.border),
+              ),
+            ),
+            style: GoogleFonts.lexend(fontSize: 14, color: colors.textPrimary),
+            items: [
+              const DropdownMenuItem<String?>(value: null, child: Text('Não informado')),
+              ..._tiposRefeicao.map((t) => DropdownMenuItem<String?>(value: t, child: Text(t))),
+            ],
+            onChanged: (v) => setState(() => _tipoRefeicao = v),
+          ),
+          const SizedBox(height: AppSpacing.xl),
+        ],
+
+        // Data e hora da despesa (permite lançamento retroativo de notas)
+        InkWell(
+          onTap: _selecionarDataHoraDespesa,
+          borderRadius: AppRadius.mdRadius,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+            decoration: BoxDecoration(
+              color: colors.inputBackground,
+              borderRadius: AppRadius.mdRadius,
+              border: Border.all(color: colors.border),
+            ),
+            child: Row(
+              children: [
+                Icon(LucideIcons.calendarClock, size: 18, color: colors.primary),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Data e hora do comprovante',
+                        style: GoogleFonts.lexend(fontSize: 11, color: colors.textMuted),
+                      ),
+                      Text(
+                        DateFormat('dd/MM/yyyy • HH:mm').format(_dataDespesa),
+                        style: GoogleFonts.lexend(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: colors.textPrimary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Text(
+                  'Alterar',
+                  style: GoogleFonts.lexend(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: colors.primary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.xl),
+
+        LabeledInputField(
+          label: isAbastecimento && exigirNumeroNota
+              ? 'Nº da Nota / Cupom fiscal *'
+              : 'Nº da Nota / Cupom fiscal (opcional)',
+          icon: LucideIcons.hash,
+          controller: _numeroNotaController,
+          hintText: 'Ex: 382633, NF-12345...',
+          onChanged: (_) => setState(() {}),
+        ),
+        const SizedBox(height: AppSpacing.xl),
 
         LabeledInputField(
           label: NovaDespesaFieldHelper.obterLabelLocal(_categoria),
@@ -398,9 +644,31 @@ class _NovaDespesaPageState extends State<NovaDespesaPage> {
           controller: _descricaoController,
           hintText: NovaDespesaFieldHelper.obterHintDescricao(_categoria),
         ),
-        const SizedBox(height: AppSpacing.xl),
+        const SizedBox(height: AppSpacing.md),
+        SwitchListTile.adaptive(
+          value: _pagoPeloMotorista,
+          contentPadding: EdgeInsets.zero,
+          title: Text(
+            'Paguei com meu dinheiro (solicitar reembolso)',
+            style: GoogleFonts.lexend(
+              fontSize: 13,
+              fontWeight: FontWeight.w500,
+              color: colors.textPrimary,
+            ),
+          ),
+          subtitle: Text(
+            'Marque apenas quando você pagou do próprio bolso e a empresa precisa devolver',
+            style: GoogleFonts.lexend(fontSize: 11, color: colors.textMuted),
+          ),
+          activeThumbColor: colors.primary,
+          onChanged: (v) => setState(() => _pagoPeloMotorista = v),
+        ),
+        const SizedBox(height: AppSpacing.md),
 
-        _buildCabecalhoComprovante(colors),
+        _buildCabecalhoComprovante(
+          colors,
+          exigirComprovante: isAbastecimento && exigirComprovante,
+        ),
         const SizedBox(height: AppSpacing.sm),
         ComprovantePickerWidget(
           selectedImage: _comprovanteFile,
@@ -408,7 +676,7 @@ class _NovaDespesaPageState extends State<NovaDespesaPage> {
           onImageChanged: (file, isCamera) {
             setState(() {
               _comprovanteFile = file;
-              _fotoTiradaNoApp = isCamera;
+              _fotoTiradaNoApp = file != null && isCamera;
             });
           },
         ),
@@ -453,6 +721,9 @@ class _NovaDespesaPageState extends State<NovaDespesaPage> {
                     capacidadeTanque: capacidadeTanque,
                     capacidadeArla: capacidadeArla,
                     combustivelPreferencial: combustivelPreferencial,
+                    tipoCombustivelEfetivo: tipoCombustivelEfetivo,
+                    exigirNumeroNota: exigirNumeroNota,
+                    exigirComprovante: exigirComprovante,
                   ),
           style: ElevatedButton.styleFrom(
             backgroundColor: formValido ? colors.primary : colors.surfaceOverlay,
@@ -493,13 +764,13 @@ class _NovaDespesaPageState extends State<NovaDespesaPage> {
   }
 
   // Cabeçalho da seção de captura do comprovante fiscal
-  Widget _buildCabecalhoComprovante(AppColorsExtension colors) {
+  Widget _buildCabecalhoComprovante(AppColorsExtension colors, {bool exigirComprovante = false}) {
     return Row(
       children: [
         Icon(LucideIcons.camera, color: colors.primary, size: 18),
         const SizedBox(width: AppSpacing.sm),
         Text(
-          NovaDespesaFieldHelper.obterLabelComprovante(_categoria),
+          '${NovaDespesaFieldHelper.obterLabelComprovante(_categoria)}${exigirComprovante ? ' *' : ''}',
           style: GoogleFonts.lexend(
             fontSize: 14,
             fontWeight: FontWeight.w500,
@@ -521,6 +792,12 @@ class _NovaDespesaPageState extends State<NovaDespesaPage> {
       litros: _litrosController.text,
       km: _kmAtualController.text,
       combustivel: _tipoCombustivel,
+      numeroNota: _numeroNotaController.text,
+      valorLitro: _valorLitroController.text,
+      tanqueCheio: _tanqueCheio,
+      pagoPeloMotorista: _pagoPeloMotorista,
+      tipoRefeicao: _tipoRefeicao,
+      dataDespesa: _dataDespesa,
     );
   }
 
@@ -533,10 +810,19 @@ class _NovaDespesaPageState extends State<NovaDespesaPage> {
     required double? capacidadeTanque,
     required double? capacidadeArla,
     required String? combustivelPreferencial,
+    required String tipoCombustivelEfetivo,
+    required bool exigirNumeroNota,
+    required bool exigirComprovante,
   }) async {
     final despesaVM = context.read<DespesaViewModel>();
     final double? litros = NovaDespesaFormValidator.parseNumero(_litrosController.text);
     final double? kmAtual = NovaDespesaFormValidator.parseNumero(_kmAtualController.text);
+    final double? valorLitroInformado = NovaDespesaFormValidator.parseNumero(_valorLitroController.text);
+    final double? valorLitroFinal = (valorLitroInformado != null && valorLitroInformado > 0)
+        ? double.parse(valorLitroInformado.toStringAsFixed(4))
+        : ((litros != null && litros > 0) ? double.parse((_valorTotal / litros).toStringAsFixed(4)) : null);
+    final localTrim = _localController.text.trim();
+    final numeroNotaTrim = _numeroNotaController.text.trim();
 
     // Validação estrita de domínio antes do salvamento
     final erroValidacao = DespesaViewModel.validarLancamento(
@@ -547,9 +833,13 @@ class _NovaDespesaPageState extends State<NovaDespesaPage> {
       kmAtual: kmAtual,
       capacidadeTanque: capacidadeTanque,
       capacidadeArla: capacidadeArla,
-      tipoCombustivel: _categoria == CategoriaDespesa.abastecimento ? _tipoCombustivel : null,
+      tipoCombustivel: _categoria == CategoriaDespesa.abastecimento ? tipoCombustivelEfetivo : null,
       combustivelPreferencial: combustivelPreferencial,
       descricao: _descricaoController.text.trim(),
+      numeroNota: numeroNotaTrim,
+      exigirNumeroNota: exigirNumeroNota,
+      exigirComprovante: exigirComprovante,
+      temComprovante: _comprovanteFile != null,
     );
 
     if (erroValidacao != null) {
@@ -561,18 +851,26 @@ class _NovaDespesaPageState extends State<NovaDespesaPage> {
       viagemId: viagemId,
       tipo: _categoria!.codigo,
       valorTotal: _valorTotal,
-      data: DateTime.now(),
-      local: _localController.text.trim(),
+      data: _dataDespesa,
+      local: localTrim,
+      numeroNota: numeroNotaTrim,
       descricao: _descricaoController.text.trim(),
       comprovanteFile: _comprovanteFile,
-      fotoTiradaNoApp: _fotoTiradaNoApp,
+      fotoTiradaNoApp: _comprovanteFile != null && _fotoTiradaNoApp,
       litros: litros,
-      valorLitro: (litros != null && litros > 0) ? (_valorTotal / litros) : null,
-      tipoCombustivel: _categoria == CategoriaDespesa.abastecimento ? _tipoCombustivel : null,
+      valorLitro: _categoria == CategoriaDespesa.abastecimento ? valorLitroFinal : null,
+      tipoCombustivel: _categoria == CategoriaDespesa.abastecimento ? tipoCombustivelEfetivo : null,
       kmAtual: kmAtual,
+      tanqueCheio: _categoria == CategoriaDespesa.abastecimento ? _tanqueCheio : null,
+      tipoRefeicao: _categoria == CategoriaDespesa.alimentacao ? _tipoRefeicao : null,
+      oficinaNome: _categoria == CategoriaDespesa.manutencao && localTrim.isNotEmpty ? localTrim : null,
+      pracaNome: _categoria == CategoriaDespesa.pedagio && localTrim.isNotEmpty ? localTrim : null,
+      pagoPeloMotorista: _pagoPeloMotorista,
       capacidadeTanque: capacidadeTanque,
       capacidadeArla: capacidadeArla,
       combustivelPreferencial: combustivelPreferencial,
+      exigirNumeroNota: exigirNumeroNota,
+      exigirComprovante: exigirComprovante,
     );
 
     if (!context.mounted) return;

@@ -26,7 +26,7 @@ class ViagemTabPage extends StatelessWidget {
     final homeVM = context.watch<HomeViewModel>();
     final veiculo = homeVM.veiculo;
 
-    final ViagemCollection? viagemAtiva = homeVM.ultimasViagens.cast<ViagemCollection?>().firstWhere(
+    final ViagemCollection? viagemAtiva = homeVM.todasViagens.cast<ViagemCollection?>().firstWhere(
           (v) => v?.status == ViagemStatus.emAndamento,
           orElse: () => null,
         );

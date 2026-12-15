@@ -89,6 +89,26 @@ class ViagemCard extends StatelessWidget {
               color: colors.textPrimary,
             ),
           ),
+          if ((viagem.veiculoNumeroFrota != null && viagem.veiculoNumeroFrota!.isNotEmpty) ||
+              (viagem.veiculoPlaca != null && viagem.veiculoPlaca!.isNotEmpty) ||
+              (viagem.regimeCarga != null && viagem.regimeCarga!.isNotEmpty)) ...[
+            const SizedBox(height: 4),
+            Text(
+              [
+                if (viagem.veiculoNumeroFrota != null && viagem.veiculoNumeroFrota!.isNotEmpty)
+                  'Frota ${viagem.veiculoNumeroFrota}',
+                if (viagem.veiculoPlaca != null && viagem.veiculoPlaca!.isNotEmpty)
+                  viagem.veiculoPlaca!,
+                if (viagem.regimeCarga != null && viagem.regimeCarga!.isNotEmpty)
+                  viagem.regimeCarga!,
+                if (viagem.pontoIntermediarioNome != null && viagem.pontoIntermediarioNome!.isNotEmpty)
+                  'UP: ${viagem.pontoIntermediarioNome}',
+              ].join(' • '),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: GoogleFonts.lexend(fontSize: 11, color: colors.textMuted),
+            ),
+          ],
           const SizedBox(height: AppSpacing.sm),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,

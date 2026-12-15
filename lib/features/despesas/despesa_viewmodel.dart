@@ -16,6 +16,7 @@ import '../../services/sync_service.dart';
 class MetricasConsumoViagem {
   final double totalLitros;
   final double totalLitrosArla;
+  final double valorCombustivel;
   final double kmPercorridoTotal;
   final double kmBaseMediaGeral;
   final double? mediaConsumoGeral;
@@ -29,6 +30,7 @@ class MetricasConsumoViagem {
   const MetricasConsumoViagem({
     required this.totalLitros,
     this.totalLitrosArla = 0.0,
+    this.valorCombustivel = 0.0,
     required this.kmPercorridoTotal,
     double? kmBaseMediaGeral,
     this.mediaConsumoGeral,
@@ -140,12 +142,22 @@ class DespesaViewModel extends ChangeNotifier {
     String? tipoCombustivel,
     String? combustivelPreferencial,
     String? descricao,
+    String? numeroNota,
+    bool exigirNumeroNota = false,
+    bool exigirComprovante = false,
+    bool temComprovante = false,
   }) {
     if (valorTotal <= 0) {
       return 'O valor total da despesa deve ser maior que zero.';
     }
 
     if (tipo.toUpperCase() == 'ABASTECIMENTO') {
+      if (exigirComprovante && !temComprovante) {
+        return 'A transportadora exige o envio da foto do comprovante para abastecimentos.';
+      }
+      if (exigirNumeroNota && (numeroNota == null || numeroNota.trim().isEmpty)) {
+        return 'Informe o número da nota ou cupom fiscal do abastecimento.';
+      }
       if (litros == null || litros <= 0) {
         return 'Informe a quantidade de litros abastecidos.';
       }
@@ -294,6 +306,7 @@ class DespesaViewModel extends ChangeNotifier {
 
     final double totalLitros = _somarLitros(abastecimentosCombustivel);
     final double totalLitrosArla = _somarLitros(abastecimentosArla);
+    final double valorCombustivel = abastecimentosCombustivel.fold(0.0, (acc, d) => acc + d.valorTotal);
     final double? maxKmRegistrado = _obterMaiorKm(todosAbastecimentos);
     final double? maxKmCombustivel = _obterMaiorKm(abastecimentosCombustivel);
 
@@ -326,6 +339,7 @@ class DespesaViewModel extends ChangeNotifier {
     return MetricasConsumoViagem(
       totalLitros: totalLitros,
       totalLitrosArla: totalLitrosArla,
+      valorCombustivel: valorCombustivel,
       kmPercorridoTotal: kmPercorridoTotal,
       kmBaseMediaGeral: kmParaMediaCombustivel,
       mediaConsumoGeral: mediaGeral,
@@ -430,16 +444,24 @@ class DespesaViewModel extends ChangeNotifier {
     required double valorTotal,
     required DateTime data,
     String? local,
+    String? numeroNota,
     String? descricao,
     File? comprovanteFile,
-    bool fotoTiradaNoApp = true,
+    bool fotoTiradaNoApp = false,
     double? litros,
     double? valorLitro,
     String? tipoCombustivel,
     double? kmAtual,
+    bool? tanqueCheio,
+    String? tipoRefeicao,
+    String? oficinaNome,
+    String? pracaNome,
+    bool pagoPeloMotorista = false,
     double? capacidadeTanque,
     double? capacidadeArla,
     String? combustivelPreferencial,
+    bool exigirNumeroNota = false,
+    bool exigirComprovante = false,
   }) async {
     _isLoading = true;
     errorMessage = null;
@@ -459,6 +481,10 @@ class DespesaViewModel extends ChangeNotifier {
         tipoCombustivel: tipoCombustivel,
         combustivelPreferencial: combustivelPreferencial,
         descricao: descricao,
+        numeroNota: numeroNota,
+        exigirNumeroNota: exigirNumeroNota,
+        exigirComprovante: exigirComprovante,
+        temComprovante: comprovanteFile != null,
       );
 
       if (erro != null) {
@@ -467,10 +493,11 @@ class DespesaViewModel extends ChangeNotifier {
       }
 
       final novaDespesaUuid = const Uuid().v4();
+      final bool capturadaNaCamera = comprovanteFile != null && fotoTiradaNoApp;
       final localFotoPath = await _salvarArquivoComprovante(
         novaDespesaUuid,
         comprovanteFile,
-        deleteSourceIfTemp: fotoTiradaNoApp,
+        deleteSourceIfTemp: capturadaNaCamera,
       );
 
       final novaDespesa = DespesaCollection()
@@ -479,14 +506,21 @@ class DespesaViewModel extends ChangeNotifier {
         ..tipo = tipo.toUpperCase()
         ..valorTotal = valorTotal
         ..data = data
-        ..local = local?.trim()
-        ..descricao = descricao?.trim()
+        ..local = local?.trim().isNotEmpty == true ? local!.trim() : null
+        ..numeroNota = numeroNota?.trim().isNotEmpty == true ? numeroNota!.trim() : null
+        ..descricao = descricao?.trim().isNotEmpty == true ? descricao!.trim() : null
         ..fotoAnexoLocalPath = localFotoPath
-        ..fotoTiradaNoApp = fotoTiradaNoApp
+        ..fotoTiradaNoApp = capturadaNaCamera
         ..litros = litros
         ..valorLitro = valorLitro
         ..tipoCombustivel = tipoCombustivel
         ..kmAtual = kmAtual
+        ..tanqueCheio = tanqueCheio
+        ..tipoRefeicao = tipoRefeicao?.trim().isNotEmpty == true ? tipoRefeicao!.trim() : null
+        ..oficinaNome = oficinaNome?.trim().isNotEmpty == true ? oficinaNome!.trim() : null
+        ..pracaNome = pracaNome?.trim().isNotEmpty == true ? pracaNome!.trim() : null
+        ..pagoPeloMotorista = pagoPeloMotorista
+        ..statusAuditoria = 'pendente'
         ..statusSincronizacao = 'criado';
 
       await _isar.writeTxn(() => _isar.despesaCollections.put(novaDespesa));
@@ -501,6 +535,47 @@ class DespesaViewModel extends ChangeNotifier {
     } finally {
       _isLoading = false;
       notifyListeners();
+    }
+  }
+
+  // Exclui uma despesa localmente (para itens não sincronizados ou com erro de validação) ou agenda exclusão no servidor
+  Future<bool> excluirDespesa(DespesaCollection despesa) async {
+    try {
+      final isApenasLocal = despesa.statusSincronizacao == 'criado' ||
+          despesa.statusSincronizacao == 'erro_validacao';
+
+      if (despesa.fotoTiradaNoApp == true &&
+          despesa.fotoAnexoLocalPath != null &&
+          despesa.fotoAnexoLocalPath!.isNotEmpty) {
+        try {
+          final f = File(despesa.fotoAnexoLocalPath!);
+          if (await f.exists()) await f.delete();
+        } catch (_) {}
+      }
+
+      await _isar.writeTxn(() async {
+        if (isApenasLocal) {
+          await _isar.despesaCollections.delete(despesa.id);
+        } else {
+          despesa.statusSincronizacao = 'deletado';
+          await _isar.despesaCollections.put(despesa);
+        }
+      });
+
+      if (_currentViagemId != null) {
+        _despesas = await _buscarDespesasAtivas(_currentViagemId!);
+        notifyListeners();
+      }
+
+      if (!isApenasLocal) {
+        _syncService.syncAll();
+      }
+      return true;
+    } catch (e) {
+      debugPrint('[DespesaViewModel] Erro ao excluir despesa: $e');
+      errorMessage = 'Não foi possível excluir a despesa.';
+      notifyListeners();
+      return false;
     }
   }
 

@@ -6,15 +6,17 @@ import '../../core/theme/app_theme.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/network_status_bar.dart';
 import '../../models/viagem_collection.dart';
+import '../auth/auth_viewmodel.dart';
 import '../despesas/despesa_viewmodel.dart';
 import '../despesas/despesas_viagem_page.dart';
 import '../despesas/nova_despesa_page.dart';
 import '../despesas/widgets/comprovante_viewer_modal.dart';
 import '../despesas/widgets/despesa_card.dart';
-import '../home/home_viewmodel.dart';
 import 'encerrar_viagem_page.dart';
+import 'widgets/viagem_acerto_card.dart';
 import 'widgets/viagem_bottom_actions.dart';
 import 'widgets/viagem_consumo_card.dart';
+import 'widgets/viagem_meta_performance_card.dart';
 import 'widgets/viagem_odometro_resumo_card.dart';
 import 'widgets/viagem_rota_card.dart';
 
@@ -83,8 +85,8 @@ class _DetalhesViagemPageState extends State<DetalhesViagemPage> {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final homeVM = context.watch<HomeViewModel>();
-    final veiculo = homeVM.veiculo;
+    final authVM = context.watch<AuthViewModel>();
+    final veiculo = authVM.findVehicleById(widget.viagem.veiculoId);
     final despesaVM = context.watch<DespesaViewModel>();
     final isEmAndamento = widget.viagem.status == 'em_andamento';
     final ultimasDespesas = despesaVM.despesas.take(4).toList();
@@ -145,6 +147,18 @@ class _DetalhesViagemPageState extends State<DetalhesViagemPage> {
                     ViagemConsumoCard(
                       viagem: widget.viagem,
                       despesaVM: despesaVM,
+                    ),
+                    if (widget.viagem.metaKmL != null && widget.viagem.metaKmL! > 0) ...[
+                      const SizedBox(height: AppSpacing.md),
+                      ViagemMetaPerformanceCard(
+                        viagem: widget.viagem,
+                        metricas: despesaVM.calcularMetricasConsumo(widget.viagem),
+                      ),
+                    ],
+                    const SizedBox(height: AppSpacing.md),
+                    ViagemAcertoCard(
+                      viagem: widget.viagem,
+                      despesas: despesaVM.despesas,
                     ),
                     const SizedBox(height: AppSpacing.lg),
 
@@ -279,6 +293,7 @@ class _DetalhesViagemPageState extends State<DetalhesViagemPage> {
                 ComprovanteViewerModal.show(
                   context,
                   despesa: d,
+                  podeExcluir: widget.viagem.status == 'em_andamento' || d.statusSincronizacao == 'erro_validacao',
                 );
               },
             ),

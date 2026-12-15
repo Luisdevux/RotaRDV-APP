@@ -10,14 +10,18 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/odometer_validator.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/app_dialog.dart';
+import '../../core/widgets/labeled_input_field.dart';
 import '../../core/widgets/network_status_bar.dart';
 import '../../core/widgets/odometer_input_field.dart';
 import '../../models/viagem_collection.dart';
 import '../../services/sync_service.dart';
+import '../auth/auth_viewmodel.dart';
 import '../despesas/despesa_viewmodel.dart';
 import '../despesas/despesas_viagem_page.dart';
 import '../home/home_viewmodel.dart';
 import 'widgets/encerrar_viagem_consumo_card.dart';
+import 'widgets/viagem_acerto_card.dart';
+import 'widgets/viagem_meta_performance_card.dart';
 import 'widgets/viagem_rota_card.dart';
 
 // Página responsável pelo registro do odômetro final, cálculo de fechamento da rota, auditoria de abastecimentos e encerramento da jornada com persistência offline
@@ -35,12 +39,18 @@ class EncerrarViagemPage extends StatefulWidget {
 
 class _EncerrarViagemPageState extends State<EncerrarViagemPage> {
   final TextEditingController _kmFinalController = TextEditingController();
+  final TextEditingController _descricaoController = TextEditingController();
+  DateTime _dataFim = DateTime.now();
   double? _kmFinal;
   bool _isSaving = false;
 
   @override
   void initState() {
     super.initState();
+    _descricaoController.text = widget.viagem.descricao ?? '';
+    if (widget.viagem.dataFim != null) {
+      _dataFim = widget.viagem.dataFim!.toLocal();
+    }
     if (widget.viagem.kmFinal != null &&
         widget.viagem.kmFinal! > widget.viagem.kmInicial &&
         widget.viagem.kmFinal! <= OdometerValidator.maxOdometroKm) {
@@ -67,7 +77,37 @@ class _EncerrarViagemPageState extends State<EncerrarViagemPage> {
   @override
   void dispose() {
     _kmFinalController.dispose();
+    _descricaoController.dispose();
     super.dispose();
+  }
+
+  Future<void> _selecionarDataHoraFim() async {
+    final now = DateTime.now();
+    final minDate = widget.viagem.dataInicio.toLocal();
+    final pickedDate = await showDatePicker(
+      context: context,
+      initialDate: _dataFim.isBefore(minDate) ? minDate : _dataFim,
+      firstDate: DateTime(minDate.year, minDate.month, minDate.day),
+      lastDate: now.add(const Duration(days: 1)),
+    );
+    if (pickedDate == null || !mounted) return;
+
+    final pickedTime = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.fromDateTime(_dataFim),
+    );
+    if (!mounted) return;
+
+    final novaData = DateTime(
+      pickedDate.year,
+      pickedDate.month,
+      pickedDate.day,
+      pickedTime?.hour ?? _dataFim.hour,
+      pickedTime?.minute ?? _dataFim.minute,
+    );
+    setState(() {
+      _dataFim = novaData.isBefore(minDate) ? minDate : novaData;
+    });
   }
 
   String _formatCurrency(double val) {
@@ -128,9 +168,16 @@ class _EncerrarViagemPageState extends State<EncerrarViagemPage> {
 
     try {
       final isar = LocalDatabase.isar;
+      final dataEncerramento = _dataFim.isBefore(widget.viagem.dataInicio)
+          ? DateTime.now()
+          : _dataFim;
+      final descFinal = _descricaoController.text.trim();
       await isar.writeTxn(() async {
         widget.viagem.kmFinal = _kmFinal;
-        widget.viagem.dataFim = DateTime.now();
+        widget.viagem.dataFim = dataEncerramento;
+        if (descFinal.isNotEmpty) {
+          widget.viagem.descricao = descFinal;
+        }
         widget.viagem.status = ViagemStatus.concluida;
         widget.viagem.statusSincronizacao = widget.viagem.statusSincronizacao == 'criado' ? 'criado' : 'editado';
         await isar.viagemCollections.put(widget.viagem);
@@ -182,8 +229,8 @@ class _EncerrarViagemPageState extends State<EncerrarViagemPage> {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final kmInicial = widget.viagem.kmInicial;
-    final homeVM = context.watch<HomeViewModel>();
-    final veiculo = homeVM.veiculo;
+    final authVM = context.watch<AuthViewModel>();
+    final veiculo = authVM.findVehicleById(widget.viagem.veiculoId);
     final despesaVM = context.watch<DespesaViewModel>();
 
     final metricasBase = despesaVM.calcularMetricasConsumo(widget.viagem);
@@ -297,6 +344,62 @@ class _EncerrarViagemPageState extends State<EncerrarViagemPage> {
                       controller: _kmFinalController,
                       hintText: '000.000',
                       errorText: validacaoKm.mensagemErro,
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+
+                    // Data/Hora de Chegada (permite ajuste retroativo)
+                    InkWell(
+                      onTap: _selecionarDataHoraFim,
+                      borderRadius: AppRadius.mdRadius,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+                        decoration: BoxDecoration(
+                          color: colors.inputBackground,
+                          borderRadius: AppRadius.mdRadius,
+                          border: Border.all(color: colors.border),
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(LucideIcons.calendarClock, size: 18, color: colors.primary),
+                            const SizedBox(width: AppSpacing.sm),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Data e hora de chegada',
+                                    style: GoogleFonts.lexend(fontSize: 11, color: colors.textMuted),
+                                  ),
+                                  Text(
+                                    DateFormat('dd/MM/yyyy • HH:mm').format(_dataFim),
+                                    style: GoogleFonts.lexend(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w600,
+                                      color: colors.textPrimary,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Text(
+                              'Alterar',
+                              style: GoogleFonts.lexend(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                color: colors.primary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+
+                    LabeledInputField(
+                      label: 'Observações de encerramento (opcional)',
+                      icon: LucideIcons.fileText,
+                      controller: _descricaoController,
+                      hintText: 'Ex: Chegada sem intercorrências, descarga concluída...',
                     ),
                     const SizedBox(height: AppSpacing.lg),
 
@@ -457,6 +560,18 @@ class _EncerrarViagemPageState extends State<EncerrarViagemPage> {
 
                     // Card de Consumo Médio da Rota
                     EncerrarViagemConsumoCard(metricas: metricas),
+                    if (widget.viagem.metaKmL != null && widget.viagem.metaKmL! > 0) ...[
+                      const SizedBox(height: AppSpacing.md),
+                      ViagemMetaPerformanceCard(
+                        viagem: widget.viagem,
+                        metricas: metricas,
+                      ),
+                    ],
+                    const SizedBox(height: AppSpacing.md),
+                    ViagemAcertoCard(
+                      viagem: widget.viagem,
+                      despesas: despesaVM.despesas,
+                    ),
                     const SizedBox(height: AppSpacing.lg),
 
                     Container(

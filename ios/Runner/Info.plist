@@ -7,7 +7,11 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>App Despesas</string>
+	<string>RotaRDV</string>
+	<key>NSCameraUsageDescription</key>
+	<string>O RotaRDV utiliza a câmera para fotografar cupons fiscais de despesas e sua foto de perfil.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>O RotaRDV utiliza a galeria para anexar comprovantes fiscais de despesas e foto de perfil.</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>

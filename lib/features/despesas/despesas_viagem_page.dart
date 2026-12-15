@@ -47,7 +47,7 @@ class _DespesasViagemPageState extends State<DespesasViagemPage> {
 
   void _carregar() {
     final homeVM = context.read<HomeViewModel>();
-    final viagemAtiva = homeVM.ultimasViagens.where((v) => v.status == 'em_andamento').firstOrNull;
+    final viagemAtiva = homeVM.todasViagens.where((v) => v.status == 'em_andamento').firstOrNull;
     final targetId = widget.viagemId ?? widget.viagem?.uuid ?? viagemAtiva?.uuid;
 
     if (targetId != null) {
@@ -59,11 +59,11 @@ class _DespesasViagemPageState extends State<DespesasViagemPage> {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final homeVM = context.watch<HomeViewModel>();
-    final viagemAtiva = homeVM.ultimasViagens.where((v) => v.status == 'em_andamento').firstOrNull;
+    final viagemAtiva = homeVM.todasViagens.where((v) => v.status == 'em_andamento').firstOrNull;
     final targetViagemId = widget.viagemId ?? widget.viagem?.uuid ?? viagemAtiva?.uuid;
 
     final ViagemCollection? viagemObj = widget.viagem ??
-        homeVM.ultimasViagens.cast<ViagemCollection?>().firstWhere(
+        homeVM.todasViagens.cast<ViagemCollection?>().firstWhere(
               (v) => v?.uuid == targetViagemId,
               orElse: () => null,
             );
@@ -169,6 +169,7 @@ class _DespesasViagemPageState extends State<DespesasViagemPage> {
                                       ComprovanteViewerModal.show(
                                         context,
                                         despesa: despesa,
+                                        podeExcluir: !isViagemFinalizada || despesa.statusSincronizacao == 'erro_validacao',
                                       );
                                     },
                                   );

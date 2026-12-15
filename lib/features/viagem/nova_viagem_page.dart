@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 import 'package:uuid/uuid.dart';
@@ -11,8 +12,10 @@ import '../../core/utils/odometer_validator.dart';
 import '../../core/utils/string_utils.dart';
 import '../../core/widgets/app_dialog.dart';
 import '../../core/widgets/cidade_estado_picker.dart';
+import '../../core/widgets/labeled_input_field.dart';
 import '../../core/widgets/network_status_bar.dart';
 import '../../core/widgets/odometer_input_field.dart';
+import '../../models/rota_meta_collection.dart';
 import '../../models/viagem_collection.dart';
 import '../../services/sync_service.dart';
 import '../auth/auth_viewmodel.dart';
@@ -32,11 +35,35 @@ class _NovaViagemPageState extends State<NovaViagemPage> {
   String? _origemUF;
   String? _destinoCidade;
   String? _destinoUF;
+  String? _selectedVehicleId;
+  String? _regimeCarga;
+  String _unidadeCarga = 'L';
+  DateTime _dataInicio = DateTime.now();
+  bool _mostrarDetalhesOperacionais = false;
+
   final TextEditingController _kmController = TextEditingController();
+  final TextEditingController _origemLocalController = TextEditingController();
+  final TextEditingController _pontoIntermediarioController = TextEditingController();
+  final TextEditingController _destinoLocalController = TextEditingController();
+  final TextEditingController _capacidadeController = TextEditingController();
+  final TextEditingController _adiantamentoController = TextEditingController();
+  final TextEditingController _descricaoController = TextEditingController();
 
   bool _isSaving = false;
   ViagemCollection? _viagemAtiva;
-  double? _ultimaKmRegistrada;
+  List<ViagemCollection> _viagensConcluidas = [];
+  List<RotaMetaCollection> _rotasOficiais = [];
+  RotaMetaCollection? _rotaOficialSelecionada;
+
+  static const List<Map<String, String>> _regimes = [
+    {'value': 'C/C', 'label': 'C/C (Carregado / Carregado)'},
+    {'value': 'V/C', 'label': 'V/C (Vazio / Carregado)'},
+    {'value': 'V/V', 'label': 'V/V (Vazio / Vazio)'},
+    {'value': 'CITY', 'label': 'CITY (City Marketing / Urbano)'},
+    {'value': 'OUTRO', 'label': 'Outro'},
+  ];
+
+  static const List<String> _unidades = ['L', 'M3', 'KG', 'TON'];
 
   @override
   void initState() {
@@ -61,14 +88,13 @@ class _NovaViagemPageState extends State<NovaViagemPage> {
           .sortByDataFimDesc()
           .findAll();
 
-      final ultimaConcluida = concluidas
-          .where((v) => v.kmFinal != null && v.kmFinal! > 0)
-          .firstOrNull;
+      final rotasOficiais = await isar.rotaMetaCollections.where().findAll();
 
       if (mounted) {
         setState(() {
           _viagemAtiva = ativa;
-          _ultimaKmRegistrada = ultimaConcluida?.kmFinal;
+          _viagensConcluidas = concluidas;
+          _rotasOficiais = rotasOficiais;
         });
       }
     } catch (e) {
@@ -79,6 +105,12 @@ class _NovaViagemPageState extends State<NovaViagemPage> {
   @override
   void dispose() {
     _kmController.dispose();
+    _origemLocalController.dispose();
+    _pontoIntermediarioController.dispose();
+    _destinoLocalController.dispose();
+    _capacidadeController.dispose();
+    _adiantamentoController.dispose();
+    _descricaoController.dispose();
     super.dispose();
   }
 
@@ -86,15 +118,79 @@ class _NovaViagemPageState extends State<NovaViagemPage> {
     if (_origemCidade == null || _origemUF == null || _destinoCidade == null || _destinoUF == null) {
       return false;
     }
-    return StringUtils.normalizarParaBusca(_origemCidade) == StringUtils.normalizarParaBusca(_destinoCidade) &&
+    final mesmaCidade = StringUtils.normalizarParaBusca(_origemCidade) == StringUtils.normalizarParaBusca(_destinoCidade) &&
         _origemUF!.trim().toUpperCase() == _destinoUF!.trim().toUpperCase();
+    if (!mesmaCidade) return false;
+
+    // Rotas intra-cidade são permitidas em regime CITY, com UP/Usina intermediária ou locais distintos (Doc 38 / MEDIA)
+    if (_regimeCarga == 'CITY') return false;
+    if (_pontoIntermediarioController.text.trim().isNotEmpty) return false;
+    final localOrig = StringUtils.normalizarParaBusca(_origemLocalController.text);
+    final localDest = StringUtils.normalizarParaBusca(_destinoLocalController.text);
+    if (localOrig.isNotEmpty && localDest.isNotEmpty && localOrig != localDest) {
+      return false;
+    }
+    return true;
   }
 
   String? get _erroDestino {
     if (_isOrigemIgualDestino) {
-      return 'O destino não pode ser a mesma cidade de origem';
+      return 'Mesma cidade: informe locais distintos, UP intermediária ou regime CITY';
     }
     return null;
+  }
+
+  Future<void> _selecionarDataHoraInicio() async {
+    final now = DateTime.now();
+    final pickedDate = await showDatePicker(
+      context: context,
+      initialDate: _dataInicio,
+      firstDate: DateTime(now.year - 2),
+      lastDate: now.add(const Duration(days: 1)),
+    );
+    if (pickedDate == null || !mounted) return;
+
+    final pickedTime = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.fromDateTime(_dataInicio),
+    );
+    if (!mounted) return;
+
+    setState(() {
+      _dataInicio = DateTime(
+        pickedDate.year,
+        pickedDate.month,
+        pickedDate.day,
+        pickedTime?.hour ?? _dataInicio.hour,
+        pickedTime?.minute ?? _dataInicio.minute,
+      );
+    });
+  }
+
+  double? _obterUltimaKmParaVeiculo(Map<String, dynamic>? veiculo, List<ViagemCollection> todasViagens) {
+    final vid = (veiculo?['_id'] ?? veiculo?['id'])?.toString();
+    final placa = veiculo?['placa']?.toString();
+    final lista = _viagensConcluidas.isNotEmpty
+        ? _viagensConcluidas
+        : todasViagens
+            .where((v) => (v.status == 'concluida' || v.status == 'concluída') && v.kmFinal != null)
+            .toList();
+
+    final mesmaViatura = lista.where((v) {
+      if (v.kmFinal == null || v.kmFinal! <= 0) return false;
+      if (vid != null && vid.isNotEmpty && v.veiculoId != null && v.veiculoId!.isNotEmpty) {
+        return v.veiculoId == vid;
+      }
+      if (placa != null && placa.isNotEmpty && v.veiculoPlaca != null && v.veiculoPlaca!.isNotEmpty) {
+        return v.veiculoPlaca == placa;
+      }
+      return v.veiculoId == null;
+    }).firstOrNull;
+
+    final veiculoKm = (veiculo != null && veiculo['km_atual'] != null && (veiculo['km_atual'] as num) > 0)
+        ? (veiculo['km_atual'] as num).toDouble()
+        : null;
+    return mesmaViatura?.kmFinal ?? veiculoKm;
   }
 
   String? _validarKmInicialEmTempoReal(double? ultimaKmConhecida) {
@@ -104,7 +200,43 @@ class _NovaViagemPageState extends State<NovaViagemPage> {
     );
   }
 
-  Future<void> _iniciarViagem(AppColorsExtension colors, dynamic veiculo) async {
+  String? _extrairCodigoEixo(Map<String, dynamic>? veiculo) {
+    if (veiculo == null) return null;
+    final cfg = veiculo['configuracao_eixos']?.toString().trim();
+    if (cfg != null && cfg.isNotEmpty) return cfg.toUpperCase();
+    final qtd = veiculo['quantidade_eixos'];
+    if (qtd is num && qtd > 0) return '${qtd.toInt()}_EIXOS';
+    return null;
+  }
+
+  void _aplicarRotaOficial(RotaMetaCollection? rota) {
+    setState(() {
+      _rotaOficialSelecionada = rota;
+      if (rota == null) return;
+      _origemCidade = rota.origemCidade;
+      _origemUF = (rota.origemEstado ?? '').isNotEmpty ? rota.origemEstado : _origemUF;
+      _destinoCidade = rota.destinoCidade;
+      _destinoUF = (rota.destinoEstado ?? '').isNotEmpty ? rota.destinoEstado : _destinoUF;
+      _origemLocalController.text = rota.origemLocal ?? '';
+      _pontoIntermediarioController.text = rota.unidadeProdutora ?? '';
+      _destinoLocalController.text = rota.destinoLocal ?? '';
+      if (rota.regimeCarga != null && rota.regimeCarga!.isNotEmpty) {
+        _regimeCarga = rota.regimeCarga;
+      }
+      if ((rota.unidadeProdutora ?? '').isNotEmpty ||
+          (rota.origemLocal ?? '').isNotEmpty ||
+          (rota.destinoLocal ?? '').isNotEmpty ||
+          (rota.regimeCarga ?? '').isNotEmpty) {
+        _mostrarDetalhesOperacionais = true;
+      }
+    });
+  }
+
+  Future<void> _iniciarViagem(
+    AppColorsExtension colors,
+    Map<String, dynamic>? veiculo,
+    double? kmReferencia,
+  ) async {
     if (_isSaving) return;
 
     final origem = _origemCidade?.trim() ?? '';
@@ -203,7 +335,6 @@ class _NovaViagemPageState extends State<NovaViagemPage> {
       if (!mounted) return;
 
       // Alerta de discrepância acentuada (ex: diferença > 10.000 KM em relação ao último odômetro)
-      final double? kmReferencia = _ultimaKmRegistrada ?? (veiculo != null && veiculo['km_atual'] != null ? (veiculo['km_atual'] as num).toDouble() : null);
       if (kmReferencia != null &&
           OdometerValidator.isSaltoDiscrepante(kmInformado: kmDouble, kmReferencia: kmReferencia)) {
         final bool? confirmarSalto = await AppDialog.show(
@@ -234,14 +365,35 @@ class _NovaViagemPageState extends State<NovaViagemPage> {
         _isSaving = true;
       });
 
+      final capacidadeNum = OdometerValidator.parseNumero(_capacidadeController.text);
+      final veiculoId = (veiculo['_id'] ?? veiculo['id'])?.toString();
+      final codigoEixo = _extrairCodigoEixo(veiculo);
+      final metaPrevista = _rotaOficialSelecionada?.obterMetaParaEixo(codigoEixo);
       final novaViagem = ViagemCollection()
         ..uuid = const Uuid().v4()
+        ..veiculoId = veiculoId
+        ..veiculoPlaca = veiculo['placa']?.toString()
+        ..veiculoModelo = veiculo['modelo']?.toString()
+        ..veiculoNumeroFrota = veiculo['numero_frota']?.toString()
         ..origemCidade = origem
         ..origemEstado = origemUF
+        ..origemLocalNome = _origemLocalController.text.trim().isNotEmpty ? _origemLocalController.text.trim() : null
+        ..pontoIntermediarioNome = _pontoIntermediarioController.text.trim().isNotEmpty ? _pontoIntermediarioController.text.trim() : null
         ..destinoCidade = destino
         ..destinoEstado = destinoUF
+        ..destinoLocalNome = _destinoLocalController.text.trim().isNotEmpty ? _destinoLocalController.text.trim() : null
+        ..regimeCarga = _regimeCarga
+        ..capacidadeUtilizada = capacidadeNum
+        ..unidadeCarga = capacidadeNum != null ? _unidadeCarga : null
+        ..localKmAnterior = veiculo['ultimo_local_abastecimento']?.toString()
+        ..descricao = _descricaoController.text.trim().isNotEmpty ? _descricaoController.text.trim() : null
+        ..rotaMetaId = _rotaOficialSelecionada?.remoteId
+        ..metaKmL = metaPrevista
+        ..metaKmPadrao = _rotaOficialSelecionada?.kmPadrao
+        ..metaVersaoTabela = _rotaOficialSelecionada?.versaoTabela
+        ..valorAdiantamento = OdometerValidator.parseNumero(_adiantamentoController.text)
         ..kmInicial = kmDouble
-        ..dataInicio = DateTime.now()
+        ..dataInicio = _dataInicio
         ..status = 'em_andamento'
         ..statusSincronizacao = 'criado';
 
@@ -288,16 +440,15 @@ class _NovaViagemPageState extends State<NovaViagemPage> {
     final colors = context.colors;
     final authVM = context.watch<AuthViewModel>();
     final homeVM = context.watch<HomeViewModel>();
-    final veiculo = authVM.currentVehicle;
+    final availableVehicles = authVM.availableVehicles;
+    final bool podeTrocarVeiculo = authVM.permitirTrocarVeiculo && availableVehicles.length > 1;
+    final veiculo = _selectedVehicleId != null
+        ? authVM.findVehicleById(_selectedVehicleId)
+        : authVM.currentVehicle ?? (availableVehicles.isNotEmpty ? availableVehicles.first : null);
     final bool temVeiculo = veiculo != null;
+    final String? veiculoIdAtual = (veiculo?['_id'] ?? veiculo?['id'])?.toString();
 
-    final ultimaVM = homeVM.ultimasViagens
-        .where((v) => (v.status == 'concluida' || v.status == 'concluída') && v.kmFinal != null)
-        .firstOrNull;
-    final veiculoKm = (veiculo != null && veiculo['km_atual'] != null && (veiculo['km_atual'] as num) > 0)
-        ? (veiculo['km_atual'] as num).toDouble()
-        : null;
-    final double? ultimaKmConhecida = _ultimaKmRegistrada ?? ultimaVM?.kmFinal ?? veiculoKm;
+    final double? ultimaKmConhecida = _obterUltimaKmParaVeiculo(veiculo, homeVM.todasViagens);
     final erroKm = _validarKmInicialEmTempoReal(ultimaKmConhecida);
     final kmInicialNum = OdometerValidator.parseNumero(_kmController.text);
     final erroDestino = _erroDestino;
@@ -413,7 +564,7 @@ class _NovaViagemPageState extends State<NovaViagemPage> {
                         ),
                       ],
 
-                      // Card do Veículo Vinculado
+                      // Card / Seletor do Veículo (suporte à troca de caminhão/frota da empresa)
                       Container(
                         padding: const EdgeInsets.all(AppSpacing.md),
                         decoration: BoxDecoration(
@@ -425,47 +576,132 @@ class _NovaViagemPageState extends State<NovaViagemPage> {
                                 : colors.error.withValues(alpha: 0.5),
                           ),
                         ),
-                        child: Row(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Icon(
-                              temVeiculo ? LucideIcons.truck : LucideIcons.triangleAlert,
-                              color: temVeiculo ? colors.primary : colors.error,
-                              size: 20,
+                            Row(
+                              children: [
+                                Icon(
+                                  temVeiculo ? LucideIcons.truck : LucideIcons.triangleAlert,
+                                  color: temVeiculo ? colors.primary : colors.error,
+                                  size: 20,
+                                ),
+                                const SizedBox(width: AppSpacing.md),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        temVeiculo
+                                            ? '${veiculo['numero_frota'] != null && veiculo['numero_frota'].toString().isNotEmpty ? 'Frota ${veiculo['numero_frota']} • ' : ''}${veiculo['modelo'] ?? 'Veículo do Motorista'}'
+                                            : 'Nenhum veículo vinculado ao perfil',
+                                        style: GoogleFonts.lexend(
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w600,
+                                          color: temVeiculo ? colors.textPrimary : colors.error,
+                                        ),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        temVeiculo
+                                            ? 'Placa: ${veiculo['placa'] ?? '---'}${veiculo['configuracao_eixos'] != null ? ' • ${veiculo['configuracao_eixos']}' : ''}${veiculo['capacidade_tanque'] != null ? ' • Tanque: ${veiculo['capacidade_tanque']} L' : ''}${veiculo['capacidade_arla'] != null ? ' • Arla: ${veiculo['capacidade_arla']} L' : ''}'
+                                            : 'É obrigatório vincular um veículo no painel para registrar viagens.',
+                                        style: GoogleFonts.lexend(
+                                          fontSize: 11,
+                                          color: colors.textMuted,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
                             ),
-                            const SizedBox(width: AppSpacing.md),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    temVeiculo
-                                        ? (veiculo['modelo'] ?? 'Veículo do Motorista')
-                                        : 'Nenhum veículo vinculado ao perfil',
-                                    style: GoogleFonts.lexend(
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w600,
-                                      color: temVeiculo ? colors.textPrimary : colors.error,
-                                    ),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
+                            if (podeTrocarVeiculo) ...[
+                              const SizedBox(height: AppSpacing.sm),
+                              DropdownButtonFormField<String>(
+                                initialValue: availableVehicles.any((v) => (v['_id'] ?? v['id'])?.toString() == veiculoIdAtual)
+                                    ? veiculoIdAtual
+                                    : null,
+                                isExpanded: true,
+                                dropdownColor: colors.cardBackground,
+                                decoration: InputDecoration(
+                                  labelText: 'Trocar caminhão / frota',
+                                  labelStyle: GoogleFonts.lexend(fontSize: 12, color: colors.textMuted),
+                                  contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                  filled: true,
+                                  fillColor: colors.inputBackground,
+                                  border: OutlineInputBorder(
+                                    borderRadius: AppRadius.smRadius,
+                                    borderSide: BorderSide(color: colors.border),
                                   ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    temVeiculo
-                                        ? 'Placa: ${veiculo['placa'] ?? '---'}${veiculo['capacidade_tanque'] != null ? ' • Tanque: ${veiculo['capacidade_tanque']} L' : ''}${veiculo['capacidade_arla'] != null ? ' • Arla: ${veiculo['capacidade_arla']} L' : ''}${veiculo['reboque']?['modelo'] != null && veiculo['reboque']['modelo'].toString().isNotEmpty ? ' • ${veiculo['reboque']['modelo']}' : ''}'
-                                        : 'É obrigatório vincular um veículo no painel para registrar viagens.',
-                                    style: GoogleFonts.lexend(
-                                      fontSize: 11,
-                                      color: colors.textMuted,
-                                    ),
-                                  ),
-                                ],
+                                ),
+                                style: GoogleFonts.lexend(fontSize: 13, color: colors.textPrimary),
+                                items: availableVehicles.map((v) {
+                                  final id = (v['_id'] ?? v['id'])?.toString() ?? '';
+                                  final frota = v['numero_frota']?.toString();
+                                  final label = '${frota != null && frota.isNotEmpty ? '[$frota] ' : ''}${v['placa'] ?? ''} — ${v['modelo'] ?? ''}';
+                                  return DropdownMenuItem<String>(
+                                    value: id,
+                                    child: Text(label, overflow: TextOverflow.ellipsis),
+                                  );
+                                }).toList(),
+                                onChanged: (val) {
+                                  if (val != null) {
+                                    setState(() => _selectedVehicleId = val);
+                                  }
+                                },
                               ),
-                            ),
+                            ],
                           ],
                         ),
                       ),
                       const SizedBox(height: AppSpacing.xl),
+
+                      if (_rotasOficiais.isNotEmpty) ...[
+                        DropdownButtonFormField<String?>(
+                          initialValue: _rotaOficialSelecionada?.remoteId,
+                          isExpanded: true,
+                          dropdownColor: colors.cardBackground,
+                          decoration: InputDecoration(
+                            labelText: 'Rota oficial com meta (opcional — autopreenche)',
+                            prefixIcon: Icon(LucideIcons.target, size: 18, color: colors.primary),
+                            labelStyle: GoogleFonts.lexend(fontSize: 12, color: colors.textMuted),
+                            filled: true,
+                            fillColor: colors.inputBackground,
+                            border: OutlineInputBorder(
+                              borderRadius: AppRadius.mdRadius,
+                              borderSide: BorderSide(color: colors.border),
+                            ),
+                          ),
+                          style: GoogleFonts.lexend(fontSize: 13, color: colors.textPrimary),
+                          items: [
+                            const DropdownMenuItem<String?>(
+                              value: null,
+                              child: Text('Informar rota manualmente'),
+                            ),
+                            ..._rotasOficiais.map((r) {
+                              final metaEixo = r.obterMetaParaEixo(_extrairCodigoEixo(veiculo));
+                              final metaLabel = metaEixo != null ? ' • Meta ${metaEixo.toStringAsFixed(2)} km/L' : '';
+                              return DropdownMenuItem<String?>(
+                                value: r.remoteId,
+                                child: Text(
+                                  '${r.tituloResumo}$metaLabel',
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              );
+                            }),
+                          ],
+                          onChanged: (val) {
+                            final encontrada = val == null
+                                ? null
+                                : _rotasOficiais.where((r) => r.remoteId == val).firstOrNull;
+                            _aplicarRotaOficial(encontrada);
+                          },
+                        ),
+                        const SizedBox(height: AppSpacing.lg),
+                      ],
 
                       CidadeEstadoPicker(
                         label: 'Origem',
@@ -513,7 +749,7 @@ class _NovaViagemPageState extends State<NovaViagemPage> {
                                   const SizedBox(width: 4),
                                   Flexible(
                                     child: Text(
-                                      '${_ultimaKmRegistrada != null || ultimaVM?.kmFinal != null ? 'Último registro: ' : 'Odômetro do veículo: '}${OdometerValidator.formatKm(ultimaKmConhecida.toInt())} KM',
+                                      'Último KM conhecido: ${OdometerValidator.formatKm(ultimaKmConhecida.toInt())} KM',
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: GoogleFonts.lexend(
@@ -563,12 +799,206 @@ class _NovaViagemPageState extends State<NovaViagemPage> {
                         errorText: erroKm,
                         onChanged: (_) => setState(() {}),
                       ),
+                      const SizedBox(height: AppSpacing.md),
+
+                      // Data/Hora de Início (permite lançamento retroativo)
+                      InkWell(
+                        onTap: _selecionarDataHoraInicio,
+                        borderRadius: AppRadius.mdRadius,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+                          decoration: BoxDecoration(
+                            color: colors.inputBackground,
+                            borderRadius: AppRadius.mdRadius,
+                            border: Border.all(color: colors.border),
+                          ),
+                          child: Row(
+                            children: [
+                              Icon(LucideIcons.calendarClock, size: 18, color: colors.primary),
+                              const SizedBox(width: AppSpacing.sm),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'Data e hora de saída',
+                                      style: GoogleFonts.lexend(fontSize: 11, color: colors.textMuted),
+                                    ),
+                                    Text(
+                                      DateFormat('dd/MM/yyyy • HH:mm').format(_dataInicio),
+                                      style: GoogleFonts.lexend(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w600,
+                                        color: colors.textPrimary,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              Text(
+                                'Alterar',
+                                style: GoogleFonts.lexend(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                  color: colors.primary,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+
+                      // Seção expansível de dados operacionais (Doc 38 / MEDIA)
+                      InkWell(
+                        onTap: () => setState(() => _mostrarDetalhesOperacionais = !_mostrarDetalhesOperacionais),
+                        borderRadius: AppRadius.mdRadius,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+                          decoration: BoxDecoration(
+                            color: colors.surfaceOverlay,
+                            borderRadius: AppRadius.mdRadius,
+                            border: Border.all(color: colors.borderSubtle),
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Row(
+                                children: [
+                                  Icon(LucideIcons.slidersHorizontal, size: 16, color: colors.primary),
+                                  const SizedBox(width: AppSpacing.sm),
+                                  Text(
+                                    'Dados do frete (UP, Companhia, Regime, Carga)',
+                                    style: GoogleFonts.lexend(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                      color: colors.textPrimary,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              Icon(
+                                _mostrarDetalhesOperacionais ? LucideIcons.chevronUp : LucideIcons.chevronDown,
+                                size: 16,
+                                color: colors.textMuted,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+
+                      if (_mostrarDetalhesOperacionais) ...[
+                        const SizedBox(height: AppSpacing.md),
+                        LabeledInputField(
+                          label: 'Companhia / Local de origem (opcional)',
+                          icon: LucideIcons.building2,
+                          controller: _origemLocalController,
+                          hintText: 'Ex: Ipiranga, Base Rondonópolis...',
+                          onChanged: (_) => setState(() {}),
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                        LabeledInputField(
+                          label: 'UP / Usina intermediária (opcional)',
+                          icon: LucideIcons.factory,
+                          controller: _pontoIntermediarioController,
+                          hintText: 'Ex: FS Sorriso, Inpasa Sinop...',
+                          onChanged: (_) => setState(() {}),
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                        LabeledInputField(
+                          label: 'Cliente / Local de destino (opcional)',
+                          icon: LucideIcons.store,
+                          controller: _destinoLocalController,
+                          hintText: 'Ex: M1 Posto, Base Cuiabá...',
+                          onChanged: (_) => setState(() {}),
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                        DropdownButtonFormField<String?>(
+                          initialValue: _regimeCarga,
+                          isExpanded: true,
+                          dropdownColor: colors.cardBackground,
+                          decoration: InputDecoration(
+                            labelText: 'Regime de carga (opcional)',
+                            labelStyle: GoogleFonts.lexend(fontSize: 12, color: colors.textMuted),
+                            filled: true,
+                            fillColor: colors.inputBackground,
+                            border: OutlineInputBorder(
+                              borderRadius: AppRadius.mdRadius,
+                              borderSide: BorderSide(color: colors.border),
+                            ),
+                          ),
+                          style: GoogleFonts.lexend(fontSize: 13, color: colors.textPrimary),
+                          items: [
+                            const DropdownMenuItem<String?>(value: null, child: Text('Não informado')),
+                            ..._regimes.map((r) => DropdownMenuItem<String?>(
+                                  value: r['value'],
+                                  child: Text(r['label']!),
+                                )),
+                          ],
+                          onChanged: (val) => setState(() => _regimeCarga = val),
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            Expanded(
+                              flex: 2,
+                              child: LabeledInputField(
+                                label: 'Capacidade / Carga (opcional)',
+                                icon: LucideIcons.package,
+                                controller: _capacidadeController,
+                                hintText: 'Ex: 63000',
+                                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                              ),
+                            ),
+                            const SizedBox(width: AppSpacing.sm),
+                            Expanded(
+                              child: DropdownButtonFormField<String>(
+                                initialValue: _unidadeCarga,
+                                dropdownColor: colors.cardBackground,
+                                decoration: InputDecoration(
+                                  labelText: 'Unid.',
+                                  labelStyle: GoogleFonts.lexend(fontSize: 12, color: colors.textMuted),
+                                  filled: true,
+                                  fillColor: colors.inputBackground,
+                                  border: OutlineInputBorder(
+                                    borderRadius: AppRadius.mdRadius,
+                                    borderSide: BorderSide(color: colors.border),
+                                  ),
+                                ),
+                                style: GoogleFonts.lexend(fontSize: 13, color: colors.textPrimary),
+                                items: _unidades
+                                    .map((u) => DropdownMenuItem<String>(value: u, child: Text(u)))
+                                    .toList(),
+                                onChanged: (val) {
+                                  if (val != null) setState(() => _unidadeCarga = val);
+                                },
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                        LabeledInputField(
+                          label: r'Adiantamento / Vale recebido (R$ — opcional)',
+                          icon: LucideIcons.wallet,
+                          controller: _adiantamentoController,
+                          hintText: 'Ex: 500,00',
+                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                        LabeledInputField(
+                          label: 'Observações da viagem (opcional)',
+                          icon: LucideIcons.fileText,
+                          controller: _descricaoController,
+                          hintText: 'Informações adicionais sobre o frete...',
+                        ),
+                      ],
 
                       const SizedBox(height: AppSpacing.xl),
                       const Spacer(),
 
                       ElevatedButton(
-                        onPressed: formValido ? () => _iniciarViagem(colors, veiculo) : null,
+                        onPressed: formValido ? () => _iniciarViagem(colors, veiculo, ultimaKmConhecida) : null,
                         style: ElevatedButton.styleFrom(
                           backgroundColor: formValido ? colors.success : colors.surfaceOverlay,
                           disabledBackgroundColor: colors.surfaceOverlay,
