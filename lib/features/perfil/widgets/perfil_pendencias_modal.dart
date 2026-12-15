@@ -197,6 +197,26 @@ class PerfilPendenciasModal {
                                 ],
                               ),
                             ),
+                          if (currentSummary.pontosGpsPendentes > 0)
+                            Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 3),
+                              child: Row(
+                                children: [
+                                  Icon(LucideIcons.mapPin, size: 15, color: colors.warning),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Text(
+                                      '${currentSummary.pontosGpsPendentes} ponto(s) GPS de rota pendente(s)',
+                                      style: GoogleFonts.lexend(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w500,
+                                        color: colors.textPrimary,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
                         ],
                       ),
                     ),
