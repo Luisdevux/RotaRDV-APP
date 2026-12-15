@@ -14,12 +14,15 @@ import '../../core/widgets/odometer_input_field.dart';
 import '../../models/viagem_collection.dart';
 import '../auth/auth_viewmodel.dart';
 import '../home/home_viewmodel.dart';
+import 'cupom_fiscal_parser.dart';
+import 'cupom_ocr_service.dart';
 import 'despesa_viewmodel.dart';
 import 'nova_despesa_draft_manager.dart';
 import 'nova_despesa_field_helper.dart';
 import 'nova_despesa_form_validator.dart';
 import 'widgets/categoria_selector_grid.dart';
 import 'widgets/comprovante_picker_widget.dart';
+import 'widgets/cupom_qr_scanner_modal.dart';
 import 'widgets/currency_input_field.dart';
 import 'widgets/nova_despesa_categoria_banner.dart';
 import 'widgets/nova_despesa_seletor_combustivel.dart';
@@ -42,6 +45,9 @@ class NovaDespesaPage extends StatefulWidget {
   final bool? initialPagoPeloMotorista;
   final String? initialTipoRefeicao;
   final DateTime? initialDataDespesa;
+  final String? initialChaveNfe;
+  final String? initialCnpjFornecedor;
+  final String? initialOrigemLeitura;
 
   const NovaDespesaPage({
     super.key,
@@ -60,6 +66,9 @@ class NovaDespesaPage extends StatefulWidget {
     this.initialPagoPeloMotorista,
     this.initialTipoRefeicao,
     this.initialDataDespesa,
+    this.initialChaveNfe,
+    this.initialCnpjFornecedor,
+    this.initialOrigemLeitura,
   });
 
   @override
@@ -76,6 +85,10 @@ class _NovaDespesaPageState extends State<NovaDespesaPage> {
   bool _pagoPeloMotorista = false;
   String? _tipoRefeicao;
   bool _syncingValorLitro = false;
+  String? _chaveNfe;
+  String? _cnpjFornecedor;
+  String _origemLeitura = 'MANUAL';
+  bool _lendoOcr = false;
 
   final TextEditingController _valorController = TextEditingController();
   final TextEditingController _valorLitroController = TextEditingController();
@@ -136,6 +149,13 @@ class _NovaDespesaPageState extends State<NovaDespesaPage> {
     if (widget.fotoRecuperada != null) {
       _comprovanteFile = widget.fotoRecuperada;
       _fotoTiradaNoApp = true;
+      if (widget.initialValor == null) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted && _comprovanteFile != null) {
+            _executarOcrNaFoto(_comprovanteFile!, manual: false);
+          }
+        });
+      }
     }
     if (widget.initialValor != null && widget.initialValor! > 0) {
       _valorTotal = widget.initialValor!;
@@ -174,6 +194,15 @@ class _NovaDespesaPageState extends State<NovaDespesaPage> {
     }
     if (widget.initialDataDespesa != null) {
       _dataDespesa = widget.initialDataDespesa!;
+    }
+    if (widget.initialChaveNfe?.isNotEmpty ?? false) {
+      _chaveNfe = widget.initialChaveNfe;
+    }
+    if (widget.initialCnpjFornecedor?.isNotEmpty ?? false) {
+      _cnpjFornecedor = widget.initialCnpjFornecedor;
+    }
+    if (widget.initialOrigemLeitura?.isNotEmpty ?? false) {
+      _origemLeitura = widget.initialOrigemLeitura!;
     }
   }
 
@@ -249,6 +278,238 @@ class _NovaDespesaPageState extends State<NovaDespesaPage> {
         pickedTime?.minute ?? _dataDespesa.minute,
       );
     });
+  }
+
+  /// Aplica campos extraídos via QR Code fiscal (NFC-e / SAT / DANFE) ou OCR on-device (ML Kit).
+  void _aplicarResultadoLeituraCupom(
+    CupomFiscalResultado res, {
+    bool sobrescreverExistentes = false,
+  }) {
+    final preenchidos = <String>[];
+    final formatter = NumberFormat.currency(locale: 'pt_BR', symbol: '', decimalDigits: 2);
+
+    setState(() {
+      _origemLeitura = res.origemLeitura;
+      if (res.chaveNfe != null && res.chaveNfe!.isNotEmpty) {
+        _chaveNfe = res.chaveNfe;
+        preenchidos.add('Chave NF-e');
+      }
+      if (res.cnpjFornecedor != null && res.cnpjFornecedor!.isNotEmpty) {
+        _cnpjFornecedor = res.cnpjFornecedor;
+      }
+      if (_categoria == null && res.categoriaSugerida != null) {
+        _categoria = CategoriaDespesa.fromCodigo(res.categoriaSugerida!);
+        preenchidos.add('Categoria');
+      }
+      if (res.numeroNota != null &&
+          res.numeroNota!.isNotEmpty &&
+          (sobrescreverExistentes || _numeroNotaController.text.trim().isEmpty)) {
+        _numeroNotaController.text = res.numeroNota!;
+        preenchidos.add('Nº Nota');
+      }
+      if (res.local != null &&
+          res.local!.isNotEmpty &&
+          (sobrescreverExistentes || _localController.text.trim().isEmpty)) {
+        _localController.text = res.local!;
+        preenchidos.add('Estabelecimento');
+      }
+      if (res.valorTotal != null &&
+          res.valorTotal! > 0 &&
+          (sobrescreverExistentes || _valorTotal <= 0)) {
+        _valorTotal = res.valorTotal!;
+        _valorController.text = formatter.format(_valorTotal).trim();
+        preenchidos.add('Valor Total');
+      }
+      if (res.litros != null &&
+          res.litros! > 0 &&
+          (sobrescreverExistentes || _litrosController.text.trim().isEmpty)) {
+        _litrosController.text = res.litros!.toStringAsFixed(2).replaceAll('.', ',');
+        preenchidos.add('Litros');
+      }
+      if (res.valorLitro != null &&
+          res.valorLitro! > 0 &&
+          (sobrescreverExistentes || _valorLitroController.text.trim().isEmpty)) {
+        _valorLitroController.text = res.valorLitro!.toStringAsFixed(4).replaceAll('.', ',');
+        preenchidos.add('Valor/Litro');
+      } else if (res.litros != null && _valorTotal > 0 && _valorLitroController.text.trim().isEmpty) {
+        _recalcularValorLitroDeTotal();
+      }
+      if (res.tipoCombustivel != null && res.tipoCombustivel!.isNotEmpty) {
+        _tipoCombustivel = res.tipoCombustivel!;
+        preenchidos.add('Combustível');
+      }
+      if (res.dataEmissao != null) {
+        _dataDespesa = res.dataEmissao!;
+        preenchidos.add('Data');
+      }
+    });
+
+    if (mounted) {
+      final origemLabel = res.origemLeitura == 'QR_CODE' ? 'QR Code fiscal' : 'OCR do cupom';
+      final msg = preenchidos.isEmpty
+          ? '$origemLabel lido. Campos já preenchidos foram mantidos.'
+          : '$origemLabel aplicado: ${preenchidos.join(', ')}. Confira antes de salvar.';
+      _exibirAlerta(context, msg, context.colors.success);
+    }
+  }
+
+  Future<void> _abrirLeitorQrCode() async {
+    final resultado = await Navigator.of(context).push<CupomFiscalResultado>(
+      MaterialPageRoute(builder: (_) => const CupomQrScannerModal()),
+    );
+    if (resultado != null && resultado.temDados && mounted) {
+      _aplicarResultadoLeituraCupom(resultado, sobrescreverExistentes: true);
+    }
+  }
+
+  Future<void> _executarOcrNaFoto(File file, {bool manual = false}) async {
+    if (_lendoOcr) return;
+    setState(() => _lendoOcr = true);
+    try {
+      final resultado = await CupomOcrService.extrairDeImagem(file);
+      if (!mounted) return;
+      if (resultado != null && resultado.temDados) {
+        _aplicarResultadoLeituraCupom(resultado, sobrescreverExistentes: manual);
+      } else if (manual) {
+        _exibirAlerta(
+          context,
+          'Não foi possível identificar valores nítidos na foto. Preencha manualmente ou use o QR Code.',
+          context.colors.warning,
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _lendoOcr = false);
+      }
+    }
+  }
+
+  Widget _buildBarraLeituraInteligente(AppColorsExtension colors) {
+    final bool temFoto = _comprovanteFile != null;
+    final String? chaveCurta = (_chaveNfe != null && _chaveNfe!.length == 44)
+        ? '${_chaveNfe!.substring(0, 8)}...${_chaveNfe!.substring(36)}'
+        : null;
+
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: colors.primary.withValues(alpha: 0.06),
+        borderRadius: AppRadius.mdRadius,
+        border: Border.all(color: colors.primary.withValues(alpha: 0.22)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Icon(LucideIcons.scanLine, size: 16, color: colors.primary),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Preenchimento automático do cupom (offline)',
+                  style: GoogleFonts.lexend(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w600,
+                    color: colors.textPrimary,
+                  ),
+                ),
+              ),
+              if (_origemLeitura != 'MANUAL')
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: colors.success.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Text(
+                    _origemLeitura == 'QR_CODE' ? 'QR Code' : 'OCR',
+                    style: GoogleFonts.lexend(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w700,
+                      color: colors.success,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: _abrirLeitorQrCode,
+                  icon: Icon(LucideIcons.qrCode, size: 16, color: colors.primary),
+                  label: Text(
+                    'Ler QR / DANFE',
+                    style: GoogleFonts.lexend(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: colors.primary,
+                    ),
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    side: BorderSide(color: colors.primary.withValues(alpha: 0.4)),
+                    padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+                    shape: RoundedRectangleBorder(borderRadius: AppRadius.smRadius),
+                  ),
+                ),
+              ),
+              if (temFoto) ...[
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: _lendoOcr ? null : () => _executarOcrNaFoto(_comprovanteFile!, manual: true),
+                    icon: _lendoOcr
+                        ? SizedBox(
+                            width: 14,
+                            height: 14,
+                            child: CircularProgressIndicator(strokeWidth: 2, color: colors.primary),
+                          )
+                        : Icon(LucideIcons.scanText, size: 16, color: colors.primary),
+                    label: Text(
+                      _lendoOcr ? 'Lendo OCR...' : 'Extrair OCR',
+                      style: GoogleFonts.lexend(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: colors.primary,
+                      ),
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      side: BorderSide(color: colors.primary.withValues(alpha: 0.4)),
+                      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+                      shape: RoundedRectangleBorder(borderRadius: AppRadius.smRadius),
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+          if (chaveCurta != null) ...[
+            const SizedBox(height: AppSpacing.xs),
+            Row(
+              children: [
+                Icon(LucideIcons.shieldCheck, size: 13, color: colors.success),
+                const SizedBox(width: 5),
+                Expanded(
+                  child: Text(
+                    'Chave NF-e validada: $chaveCurta',
+                    style: GoogleFonts.lexend(fontSize: 11, color: colors.textSecondary),
+                  ),
+                ),
+                InkWell(
+                  onTap: () => setState(() {
+                    _chaveNfe = null;
+                    _cnpjFornecedor = null;
+                    _origemLeitura = 'MANUAL';
+                  }),
+                  child: Icon(LucideIcons.x, size: 14, color: colors.textMuted),
+                ),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
   }
 
   // Trata a navegação de retorno (gesto do Android e botão voltar do AppBar)
@@ -372,10 +633,12 @@ class _NovaDespesaPageState extends State<NovaDespesaPage> {
         ),
         const SizedBox(height: AppSpacing.xs),
         Text(
-          'Selecione a categoria da despesa abaixo',
+          'Selecione a categoria da despesa abaixo ou escaneie o cupom fiscal',
           style: GoogleFonts.lexend(fontSize: 14, color: colors.textMuted),
         ),
-        const SizedBox(height: AppSpacing.xxl),
+        const SizedBox(height: AppSpacing.lg),
+        _buildBarraLeituraInteligente(colors),
+        const SizedBox(height: AppSpacing.xl),
         CategoriaSelectorGrid(
           selectedCategoria: _categoria,
           onSelected: (cat) => setState(() => _categoria = cat),
@@ -456,6 +719,8 @@ class _NovaDespesaPageState extends State<NovaDespesaPage> {
           podeTrocar: widget.initialCategoria == null,
           onTrocar: () => setState(() => _categoria = null),
         ),
+        const SizedBox(height: AppSpacing.md),
+        _buildBarraLeituraInteligente(colors),
         const SizedBox(height: AppSpacing.xl),
 
         CurrencyInputField(
@@ -678,6 +943,9 @@ class _NovaDespesaPageState extends State<NovaDespesaPage> {
               _comprovanteFile = file;
               _fotoTiradaNoApp = file != null && isCamera;
             });
+            if (file != null) {
+              _executarOcrNaFoto(file, manual: false);
+            }
           },
         ),
         const SizedBox(height: AppSpacing.huge),
@@ -798,6 +1066,9 @@ class _NovaDespesaPageState extends State<NovaDespesaPage> {
       pagoPeloMotorista: _pagoPeloMotorista,
       tipoRefeicao: _tipoRefeicao,
       dataDespesa: _dataDespesa,
+      chaveNfe: _chaveNfe,
+      cnpjFornecedor: _cnpjFornecedor,
+      origemLeitura: _origemLeitura,
     );
   }
 
@@ -854,6 +1125,9 @@ class _NovaDespesaPageState extends State<NovaDespesaPage> {
       data: _dataDespesa,
       local: localTrim,
       numeroNota: numeroNotaTrim,
+      chaveNfe: _chaveNfe,
+      cnpjFornecedor: _cnpjFornecedor,
+      origemLeitura: _origemLeitura,
       descricao: _descricaoController.text.trim(),
       comprovanteFile: _comprovanteFile,
       fotoTiradaNoApp: _comprovanteFile != null && _fotoTiradaNoApp,

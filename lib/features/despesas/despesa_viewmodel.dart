@@ -10,6 +10,7 @@ import '../../core/database/local_database.dart';
 import '../../core/utils/odometer_validator.dart';
 import '../../models/despesa_collection.dart';
 import '../../models/viagem_collection.dart';
+import '../../services/background_location_service.dart';
 import '../../services/sync_service.dart';
 
 // Encapsula os cálculos estatísticos e de eficiência energética do veículo para um trecho específico ou para a totalidade da jornada.
@@ -445,6 +446,9 @@ class DespesaViewModel extends ChangeNotifier {
     required DateTime data,
     String? local,
     String? numeroNota,
+    String? chaveNfe,
+    String? cnpjFornecedor,
+    String? origemLeitura,
     String? descricao,
     File? comprovanteFile,
     bool fotoTiradaNoApp = false,
@@ -500,6 +504,9 @@ class DespesaViewModel extends ChangeNotifier {
         deleteSourceIfTemp: capturadaNaCamera,
       );
 
+      // Carimbo GPS passivo (não-bloqueante) para prova de localização da despesa
+      final geoStamp = await BackgroundLocationService().capturarPosicaoRapida();
+
       final novaDespesa = DespesaCollection()
         ..uuid = novaDespesaUuid
         ..viagemId = viagemId
@@ -508,6 +515,12 @@ class DespesaViewModel extends ChangeNotifier {
         ..data = data
         ..local = local?.trim().isNotEmpty == true ? local!.trim() : null
         ..numeroNota = numeroNota?.trim().isNotEmpty == true ? numeroNota!.trim() : null
+        ..chaveNfe = chaveNfe?.trim().isNotEmpty == true ? chaveNfe!.trim() : null
+        ..cnpjFornecedor = cnpjFornecedor?.trim().isNotEmpty == true ? cnpjFornecedor!.trim() : null
+        ..origemLeitura = origemLeitura?.trim().isNotEmpty == true ? origemLeitura!.trim() : 'MANUAL'
+        ..latitude = geoStamp?.latitude
+        ..longitude = geoStamp?.longitude
+        ..precisaoGps = geoStamp?.precisao
         ..descricao = descricao?.trim().isNotEmpty == true ? descricao!.trim() : null
         ..fotoAnexoLocalPath = localFotoPath
         ..fotoTiradaNoApp = capturadaNaCamera

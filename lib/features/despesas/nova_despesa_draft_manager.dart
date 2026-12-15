@@ -21,6 +21,9 @@ abstract class NovaDespesaDraftManager {
   static const String _keyPagoMotorista = 'despesa_draft_pago_motorista';
   static const String _keyTipoRefeicao = 'despesa_draft_tipo_refeicao';
   static const String _keyDataIso = 'despesa_draft_data_iso';
+  static const String _keyChaveNfe = 'despesa_draft_chave_nfe';
+  static const String _keyCnpjFornecedor = 'despesa_draft_cnpj_fornecedor';
+  static const String _keyOrigemLeitura = 'despesa_draft_origem_leitura';
 
   // Salva os campos preenchidos antes de abrir a câmera externa
   static Future<void> salvar({
@@ -38,6 +41,9 @@ abstract class NovaDespesaDraftManager {
     bool pagoPeloMotorista = false,
     String? tipoRefeicao,
     DateTime? dataDespesa,
+    String? chaveNfe,
+    String? cnpjFornecedor,
+    String? origemLeitura,
   }) async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -63,6 +69,21 @@ abstract class NovaDespesaDraftManager {
       if (dataDespesa != null) {
         await prefs.setString(_keyDataIso, dataDespesa.toIso8601String());
       }
+      if (chaveNfe != null && chaveNfe.isNotEmpty) {
+        await prefs.setString(_keyChaveNfe, chaveNfe);
+      } else {
+        await prefs.remove(_keyChaveNfe);
+      }
+      if (cnpjFornecedor != null && cnpjFornecedor.isNotEmpty) {
+        await prefs.setString(_keyCnpjFornecedor, cnpjFornecedor);
+      } else {
+        await prefs.remove(_keyCnpjFornecedor);
+      }
+      if (origemLeitura != null && origemLeitura.isNotEmpty) {
+        await prefs.setString(_keyOrigemLeitura, origemLeitura);
+      } else {
+        await prefs.remove(_keyOrigemLeitura);
+      }
     } catch (e) {
       debugPrint('[NovaDespesaDraftManager] Erro ao salvar rascunho: $e');
     }
@@ -87,6 +108,9 @@ abstract class NovaDespesaDraftManager {
         _keyPagoMotorista,
         _keyTipoRefeicao,
         _keyDataIso,
+        _keyChaveNfe,
+        _keyCnpjFornecedor,
+        _keyOrigemLeitura,
       ];
       for (final chave in chaves) {
         await prefs.remove(chave);

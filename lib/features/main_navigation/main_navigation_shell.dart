@@ -66,6 +66,9 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
         final lastTipoRefeicao = prefs.getString('despesa_draft_tipo_refeicao');
         final lastDataIso = prefs.getString('despesa_draft_data_iso');
         final lastData = lastDataIso != null ? DateTime.tryParse(lastDataIso) : null;
+        final lastChaveNfe = prefs.getString('despesa_draft_chave_nfe');
+        final lastCnpjFornecedor = prefs.getString('despesa_draft_cnpj_fornecedor');
+        final lastOrigemLeitura = prefs.getString('despesa_draft_origem_leitura');
 
         final isar = LocalDatabase.isar;
         final viagemAtiva = await isar.viagemCollections
@@ -100,6 +103,9 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
                   initialPagoPeloMotorista: lastPagoMotorista,
                   initialTipoRefeicao: lastTipoRefeicao,
                   initialDataDespesa: lastData,
+                  initialChaveNfe: lastChaveNfe,
+                  initialCnpjFornecedor: lastCnpjFornecedor,
+                  initialOrigemLeitura: lastOrigemLeitura,
                 ),
               ),
             );

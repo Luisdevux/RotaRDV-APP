@@ -20,6 +20,12 @@ class DespesaCollection {
 
   String? local;
   String? numeroNota;
+  String? chaveNfe;
+  String? cnpjFornecedor;
+  String? origemLeitura; // 'MANUAL', 'QR_CODE', 'OCR'
+  double? latitude;
+  double? longitude;
+  double? precisaoGps;
   String? descricao;
   String? fotoAnexoLocalPath;
   String? fotoAnexoUrl;
