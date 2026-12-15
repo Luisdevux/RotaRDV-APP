@@ -15,7 +15,7 @@ void main() {
         ..remoteId = 'rota-1'
         ..origemCidade = 'Porto Velho'
         ..origemEstado = 'RO'
-        ..unidadeProdutora = 'FS Sorriso'
+        ..unidadeProdutora = 'Usina Sorriso'
         ..destinoCidade = 'Vilhena'
         ..destinoEstado = 'RO'
         ..regimeCarga = 'C/C'
@@ -28,7 +28,7 @@ void main() {
       expect(rota.obterMetaParaEixo('7_eixos'), 2.05);
       expect(rota.obterMetaParaEixo('6_EIXOS'), isNull);
       expect(rota.tituloResumo, contains('Porto Velho/RO'));
-      expect(rota.tituloResumo, contains('UP FS Sorriso'));
+      expect(rota.tituloResumo, contains('UP Usina Sorriso'));
       expect(rota.tituloResumo, contains('[C/C]'));
     });
   });
