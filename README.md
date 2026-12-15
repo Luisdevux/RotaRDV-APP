@@ -46,10 +46,15 @@ O **RotaRDV Mobile** foi projetado para a realidade das rodovias brasileiras, on
   - Seletor de **Rotas Oficiais com Metas (`RotaMetaCollection`)** sincronizadas offline, suporte a UP/Usina intermediária, regime de carga (`C/C`, `V/C`, `V/V`, `CITY`, `OUTRO`), rotas intra-cidade válidas e adiantamento opcional.
   - Card **Meta × Real** em tempo real nos detalhes e no encerramento da viagem (média real, índice %, saldo em litros e economia estimada, isolando Arla 32).
   - Card **Acerto / Reembolso da Viagem** exibindo saldo a receber ou troco a devolver com base em adiantamento e despesas pagas do próprio bolso (ignorando despesas da empresa e reprovadas).
-- ⛽ **Lançamento Inteligente de Despesas:**
-  - Abastecimento com preço unitário em **4 casas decimais**, recálculo bidirecional (`R$/L ↔ Total`), nº da nota/cupom fiscal, tanque cheio, validação de capacidade do tanque/Arla e obrigatoriedade configurável por transportadora (`exigir_numero_nota_abastecimento` e `exigir_comprovante_abastecimento`).
+- ⛽ **Lançamento Inteligente de Despesas (QR Code + OCR On-Device + GPS):**
+  - **Leitor Offline de QR Code & DANFE (`mobile_scanner` + `CupomFiscalParser`):** decodifica NFC-e v1/v2, SAT CF-e e código de barras 44 dígitos (validação Módulo 11) sem precisar de internet, preenchendo automaticamente chave NF-e, nº da nota, CNPJ, data e valor.
+  - **OCR On-Device (`google_mlkit_text_recognition`):** extrai automaticamente estabelecimento, valor total, litros, preço/litro, combustível, data, nº da nota e categoria diretamente da foto do comprovante fiscal (100% offline).
+  - Abastecimento com preço unitário em **4 casas decimais**, recálculo bidirecional (`R$/L ↔ Total`), nº da nota/cupom fiscal, tanque cheio, carimbo GPS passivo da despesa, validação de capacidade do tanque/Arla e obrigatoriedade configurável por transportadora (`exigir_numero_nota_abastecimento` e `exigir_comprovante_abastecimento`).
   - Marcação *"Paguei com meu dinheiro (solicitar reembolso)"*, data/hora editável, tipo de refeição e badges de auditoria (`Pendente`, `Aprovada`, `Reprovada` com motivo).
-  - **Rascunho à prova de perda pela câmera Android (`NovaDespesaDraftManager`):** salva e restaura todos os campos preenchidos caso o Android encerre a Activity durante a captura do comprovante.
+  - **Rascunho à prova de perda pela câmera Android (`NovaDespesaDraftManager`):** salva e restaura todos os campos preenchidos (inclusive chave NF-e e origem QR/OCR) caso o Android encerre a Activity durante a captura do comprovante.
+- 🛰️ **Geolocalização em Segundo Plano para Auditoria de Rotas (`BackgroundLocationService`):**
+  - Rastreamento ativo **exclusivamente durante viagens em andamento** via Android Foreground Service e iOS Background Location (`geolocator`), respeitando todos os parâmetros da empresa (`Empresa.configuracoes.rastreamento`: ativo, intervalo, distância mínima e precisão máxima).
+  - Filtragem anti-ruído, armazenamento offline-first em `PontoGpsCollection`, banner de status em tempo real na viagem e encerramento automático ao finalizar a rota ou sair da conta.
 - 📋 **Diário de Bordo / RDV Legal (Lei 13.103/2015):**
   - Apontamento diário offline de trabalho, folga (com cidade), atestado, férias ou manutenção: início de jornada, refeição (com alerta CLT parametrizado), pernoite, **eventos diários**, **tempo de espera (Art. 235-C)** e **ocorrências/fiscalização**.
   - **Assinatura digital manuscrita (`SignaturePadWidget`)** com exportação PNG em escala exata, confirmação de termo de veracidade e selo criptográfico **SHA-256** com trava anti-rasura no ciclo fechado.
@@ -59,14 +64,15 @@ O **RotaRDV Mobile** foi projetado para a realidade das rodovias brasileiras, on
 
 ## 🏛️ Arquitetura Offline-First & Sincronização
 
-1. **Banco Isar Isolado por Motorista (`LocalDatabase.openForUser`):** 4 coleções locais:
+1. **Banco Isar Isolado por Motorista (`LocalDatabase.openForUser`):** 5 coleções locais:
    - `ViagemCollection`
    - `DespesaCollection`
    - `RotaMetaCollection`
    - `JornadaDiariaCollection`
-2. **Two-Phase Sync (`SyncService`):**
-   - **Push:** Envia `viagens`, `despesas` e `jornadas` pendentes via `POST /sync/push`, trata rejeições de validação campo-a-campo (`erro_validacao`) e envia fotos de comprovantes comprimidas via `POST /despesas/:id/foto`.
-   - **Pull Delta:** Recebe via `GET /sync/pull` viagens, despesas, jornadas, fechamentos RDV, configurações efetivas da empresa, veículos disponíveis e quadro de rotas/metas oficiais.
+   - `PontoGpsCollection`
+2. **Two-Phase Sync com Fatiamento Adaptativo (HTTP 413) & Pull Paginado (`SyncService` + `SyncBatchHelper`):**
+   - **Push em Lotes (`<= 90 KiB`):** Envia `viagens → despesas → jornadas → pontos_gps` em ordem topológica estrita. Caso o servidor responda **HTTP 413 Payload Too Large** (> 100 KiB), o lote é fatiado recursivamente ao meio com commit atômico por lote no Isar. Em seguida, sobe fotos de comprovantes via `POST /despesas/:id/foto`.
+   - **Pull Delta Paginado por Cursor:** Consome `GET /sync/pull?limit=100&cursor=...` em loop seguro até `has_more == false`, reconciliando exclusões e gravando `server_time` autoritativo somente após a última página.
    - **Auto-Sync por Conectividade:** Listener reativo via `connectivity_plus` dispara sincronização automática assim que o sinal de rede retorna.
 
 ---
@@ -78,7 +84,7 @@ O **RotaRDV Mobile** foi projetado para a realidade das rodovias brasileiras, on
 | **Core** | Flutter 3.x, Dart 3.11+, Provider (MVVM) |
 | **Persistência Local** | `isar` + `isar_flutter_libs` + `isar_generator`, `shared_preferences`, `path_provider` |
 | **Rede & Auth** | `dio` (`DioClient` com auto-refresh JWT), `firebase_core`, `firebase_auth`, `google_sign_in`, `connectivity_plus`, `app_links` |
-| **Mídia & UI** | `image_picker`, `google_fonts` (Lexend & JetBrains Mono), `lucide_icons_flutter`, `intl`, `mask_text_input_formatter`, `uuid` |
+| **Mídia, OCR, QR & GPS** | `image_picker`, `mobile_scanner` (QR/DANFE), `google_mlkit_text_recognition` (OCR offline), `geolocator` (Foreground/Background GPS), `google_fonts`, `lucide_icons_flutter`, `intl`, `mask_text_input_formatter`, `uuid` |
 
 ---
 
