@@ -9,9 +9,17 @@
 	<key>CFBundleDisplayName</key>
 	<string>RotaRDV</string>
 	<key>NSCameraUsageDescription</key>
-	<string>O RotaRDV utiliza a câmera para fotografar cupons fiscais de despesas e sua foto de perfil.</string>
+	<string>O RotaRDV utiliza a câmera para fotografar cupons fiscais de despesas, ler QR Code de notas e sua foto de perfil.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>O RotaRDV utiliza a galeria para anexar comprovantes fiscais de despesas e foto de perfil.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>O RotaRDV utiliza sua localização durante viagens ativas para auditoria automática de rotas e comprovantes.</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>O RotaRDV registra sua localização em segundo plano apenas enquanto houver viagem em andamento para auditoria de trajeto.</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>location</string>
+	</array>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>

@@ -23,7 +23,7 @@ class JornadaDiariaCollection {
   String? veiculoId;
   String? viagemId;
 
-  // Frente Doc 62: Horários de Trabalho e Descanso
+  // Horários de Trabalho e Descanso
   String? inicioLocal;
   String? inicioHora; // HH:mm
   double? inicioKm;

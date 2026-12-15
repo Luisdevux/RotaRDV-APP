@@ -14,6 +14,7 @@ import '../../core/widgets/labeled_input_field.dart';
 import '../../core/widgets/network_status_bar.dart';
 import '../../core/widgets/odometer_input_field.dart';
 import '../../models/viagem_collection.dart';
+import '../../services/background_location_service.dart';
 import '../../services/sync_service.dart';
 import '../auth/auth_viewmodel.dart';
 import '../despesas/despesa_viewmodel.dart';
@@ -182,6 +183,9 @@ class _EncerrarViagemPageState extends State<EncerrarViagemPage> {
         widget.viagem.statusSincronizacao = widget.viagem.statusSincronizacao == 'criado' ? 'criado' : 'editado';
         await isar.viagemCollections.put(widget.viagem);
       });
+
+      // Encerra imediatamente o rastreamento GPS em segundo plano ao finalizar a viagem
+      await BackgroundLocationService().stopTracking();
 
       if (context.mounted) {
         context.read<HomeViewModel>().init();

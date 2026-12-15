@@ -21,7 +21,7 @@ class ViagemCollection {
   late String origemEstado;
   String? origemLocalNome;
 
-  // Ponto intermediário (UP / Usina / Companhia — MEDIA.pdf)
+  // Ponto intermediário / Unidade produtora ou terminal de carga
   String? pontoIntermediarioNome;
 
   late String destinoCidade;
@@ -35,7 +35,7 @@ class ViagemCollection {
   String? localKmAnterior;
   String? descricao;
 
-  // Lista serializada de trechos/fretes realizados dentro da viagem (verso Doc 38)
+  // Lista serializada de trechos/fretes realizados dentro da viagem
   String? trechosJson;
 
   // Snapshot de meta de consumo (Fase 2)

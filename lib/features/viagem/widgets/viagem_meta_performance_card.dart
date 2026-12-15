@@ -62,7 +62,7 @@ class ViagemMetaPerformanceCard extends StatelessWidget {
                   Icon(LucideIcons.target, size: 16, color: statusColor),
                   const SizedBox(width: 6),
                   Text(
-                    'Meta × Eficiência (MEDIA)',
+                    'Meta × Eficiência de Consumo',
                     style: GoogleFonts.lexend(
                       fontSize: 13,
                       fontWeight: FontWeight.bold,

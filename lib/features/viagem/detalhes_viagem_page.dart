@@ -6,6 +6,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/network_status_bar.dart';
 import '../../models/viagem_collection.dart';
+import '../../services/background_location_service.dart';
 import '../auth/auth_viewmodel.dart';
 import '../despesas/despesa_viewmodel.dart';
 import '../despesas/despesas_viagem_page.dart';
@@ -135,6 +136,10 @@ class _DetalhesViagemPageState extends State<DetalhesViagemPage> {
                       viagem: widget.viagem,
                       veiculo: veiculo,
                     ),
+                    if (isEmAndamento) ...[
+                      const SizedBox(height: AppSpacing.sm),
+                      _buildBannerGpsAuditoria(colors),
+                    ],
                     const SizedBox(height: AppSpacing.md),
 
                     ViagemOdometroResumoCard(
@@ -181,6 +186,74 @@ class _DetalhesViagemPageState extends State<DetalhesViagemPage> {
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildBannerGpsAuditoria(AppColorsExtension colors) {
+    final gps = BackgroundLocationService();
+    return ValueListenableBuilder<bool>(
+      valueListenable: gps.isTrackingNotifier,
+      builder: (context, isTracking, _) {
+        return ValueListenableBuilder<int>(
+          valueListenable: gps.pontosCapturadosNotifier,
+          builder: (context, pontos, _) {
+            final ativoNestaViagem = isTracking && gps.activeViagemId == widget.viagem.uuid;
+            final cor = ativoNestaViagem ? colors.success : colors.warning;
+            return Container(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+              decoration: BoxDecoration(
+                color: cor.withValues(alpha: 0.08),
+                borderRadius: AppRadius.mdRadius,
+                border: Border.all(color: cor.withValues(alpha: 0.28)),
+              ),
+              child: Row(
+                children: [
+                  Icon(
+                    ativoNestaViagem ? LucideIcons.navigation : LucideIcons.mapPinOff,
+                    size: 16,
+                    color: cor,
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: Text(
+                      ativoNestaViagem
+                          ? 'Auditoria GPS ativa em segundo plano • $pontos ponto(s) registrado(s)'
+                          : 'Auditoria GPS pausada (verifique permissão de localização)',
+                      style: GoogleFonts.lexend(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w600,
+                        color: colors.textPrimary,
+                      ),
+                    ),
+                  ),
+                  if (!ativoNestaViagem)
+                    TextButton(
+                      onPressed: () async {
+                        await gps.sincronizarComViagemAtiva(
+                          widget.viagem.uuid,
+                          solicitarPermissao: true,
+                        );
+                      },
+                      style: TextButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                        minimumSize: Size.zero,
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                      child: Text(
+                        'Ativar',
+                        style: GoogleFonts.lexend(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.bold,
+                          color: colors.primary,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            );
+          },
+        );
+      },
     );
   }
 

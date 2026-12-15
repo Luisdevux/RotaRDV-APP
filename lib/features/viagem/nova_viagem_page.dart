@@ -17,6 +17,7 @@ import '../../core/widgets/network_status_bar.dart';
 import '../../core/widgets/odometer_input_field.dart';
 import '../../models/rota_meta_collection.dart';
 import '../../models/viagem_collection.dart';
+import '../../services/background_location_service.dart';
 import '../../services/sync_service.dart';
 import '../auth/auth_viewmodel.dart';
 import '../home/home_viewmodel.dart';
@@ -122,7 +123,7 @@ class _NovaViagemPageState extends State<NovaViagemPage> {
         _origemUF!.trim().toUpperCase() == _destinoUF!.trim().toUpperCase();
     if (!mesmaCidade) return false;
 
-    // Rotas intra-cidade são permitidas em regime CITY, com UP/Usina intermediária ou locais distintos (Doc 38 / MEDIA)
+    // Rotas intra-cidade são permitidas em regime CITY, com ponto intermediário ou locais distintos
     if (_regimeCarga == 'CITY') return false;
     if (_pontoIntermediarioController.text.trim().isNotEmpty) return false;
     final localOrig = StringUtils.normalizarParaBusca(_origemLocalController.text);
@@ -400,6 +401,12 @@ class _NovaViagemPageState extends State<NovaViagemPage> {
       await isar.writeTxn(() async {
         await isar.viagemCollections.put(novaViagem);
       });
+
+      // Inicia captura GPS em segundo plano para auditoria automática da rota (se habilitado pela transportadora)
+      await BackgroundLocationService().sincronizarComViagemAtiva(
+        novaViagem.uuid,
+        solicitarPermissao: true,
+      );
 
       SyncService().syncAll();
 
@@ -849,7 +856,7 @@ class _NovaViagemPageState extends State<NovaViagemPage> {
                       ),
                       const SizedBox(height: AppSpacing.md),
 
-                      // Seção expansível de dados operacionais (Doc 38 / MEDIA)
+                      // Seção expansível de dados operacionais complementares
                       InkWell(
                         onTap: () => setState(() => _mostrarDetalhesOperacionais = !_mostrarDetalhesOperacionais),
                         borderRadius: AppRadius.mdRadius,
@@ -893,7 +900,7 @@ class _NovaViagemPageState extends State<NovaViagemPage> {
                           label: 'Companhia / Local de origem (opcional)',
                           icon: LucideIcons.building2,
                           controller: _origemLocalController,
-                          hintText: 'Ex: Ipiranga, Base Rondonópolis...',
+                          hintText: 'Ex: Terminal de Carga, Base de Carregamento...',
                           onChanged: (_) => setState(() {}),
                         ),
                         const SizedBox(height: AppSpacing.md),
@@ -901,7 +908,7 @@ class _NovaViagemPageState extends State<NovaViagemPage> {
                           label: 'UP / Usina intermediária (opcional)',
                           icon: LucideIcons.factory,
                           controller: _pontoIntermediarioController,
-                          hintText: 'Ex: FS Sorriso, Inpasa Sinop...',
+                          hintText: 'Ex: Unidade Produtora, Ponto de Carga...',
                           onChanged: (_) => setState(() {}),
                         ),
                         const SizedBox(height: AppSpacing.md),

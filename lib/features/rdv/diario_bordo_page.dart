@@ -1129,7 +1129,7 @@ class _DiarioBordoPageState extends State<DiarioBordoPage> {
                       ),
                       const SizedBox(height: AppSpacing.md),
 
-                      // Eventos Diários Rápidos (Verso Doc 62)
+                      // Eventos Diários Rápidos
                       AppCard(
                         backgroundColor: colors.cardBackground,
                         borderColor: colors.borderSubtle,

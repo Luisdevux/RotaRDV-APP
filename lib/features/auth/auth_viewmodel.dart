@@ -8,6 +8,7 @@ import '../../services/auth_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 import '../../core/network/dio_client.dart';
+import '../../services/background_location_service.dart';
 import '../../services/sync_service.dart';
 import '../../core/database/local_database.dart';
 
@@ -428,6 +429,7 @@ class AuthViewModel extends ChangeNotifier {
   }
 
   Future<void> logout({bool clearDatabase = false}) async {
+    await BackgroundLocationService().stopTracking();
     await _authService.signOut(clearDatabase: clearDatabase);
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove('availableVehicles');
