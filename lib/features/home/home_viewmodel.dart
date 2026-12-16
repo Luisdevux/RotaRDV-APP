@@ -89,7 +89,10 @@ class HomeViewModel extends ChangeNotifier {
     // Sincroniza rastreamento GPS em segundo plano com a viagem ativa atual (sem interromper UI)
     final viagemAtiva = viagensLocal.where((v) => v.status == 'em_andamento').firstOrNull;
     unawaited(
-      BackgroundLocationService().sincronizarComViagemAtiva(viagemAtiva?.uuid),
+      BackgroundLocationService().sincronizarComViagemAtiva(
+        viagemAtiva?.uuid,
+        solicitarPermissao: true,
+      ),
     );
   }
 

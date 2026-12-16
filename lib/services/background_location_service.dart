@@ -57,6 +57,7 @@ class BackgroundLocationService {
   Position? _lastKnownPosition;
   DateTime? _lastKnownPositionAt;
   int _pontosDesdeUltimoSync = 0;
+  bool _permissaoAutoSolicitada = false;
 
   String? get activeViagemId => _activeViagemId;
   bool get isTracking => isTrackingNotifier.value;
@@ -111,19 +112,21 @@ class BackgroundLocationService {
 
   /// Sincroniza automaticamente o estado do rastreador com a viagem ativa atual.
   /// Inicia quando há viagem `em_andamento` e política ativa; encerra imediatamente quando não há.
-  Future<void> sincronizarComViagemAtiva(
+  Future<bool> sincronizarComViagemAtiva(
     String? viagemAtivaUuid, {
     bool solicitarPermissao = false,
+    bool abrirConfiguracoesSeNecessario = false,
   }) async {
     if (viagemAtivaUuid == null || viagemAtivaUuid.isEmpty) {
       await stopTracking();
-      return;
+      return false;
     }
 
     final policy = await carregarPoliticaEmpresa();
     if (!policy.ativo) {
       await stopTracking();
-      return;
+      statusMessageNotifier.value = 'Rastreamento GPS desativado pela empresa.';
+      return false;
     }
 
     if (isTracking &&
@@ -132,21 +135,35 @@ class BackgroundLocationService {
         _activePolicy!.intervaloSegundos == policy.intervaloSegundos &&
         _activePolicy!.distanciaMinimaMetros == policy.distanciaMinimaMetros &&
         _activePolicy!.precisaoMaximaMetros == policy.precisaoMaximaMetros) {
-      return;
+      return true;
     }
 
-    await startTracking(
+    final deveSolicitar = abrirConfiguracoesSeNecessario
+        ? solicitarPermissao
+        : (solicitarPermissao && !_permissaoAutoSolicitada);
+    if (deveSolicitar) {
+      _permissaoAutoSolicitada = true;
+    }
+
+    return startTracking(
       viagemAtivaUuid,
       policy: policy,
-      solicitarPermissao: solicitarPermissao,
+      solicitarPermissao: deveSolicitar,
+      abrirConfiguracoesSeNecessario: abrirConfiguracoesSeNecessario,
     );
   }
 
-  Future<bool> _garantirPermissao({required bool solicitar}) async {
+  Future<bool> _garantirPermissao({
+    required bool solicitar,
+    bool abrirConfiguracoesSeNecessario = false,
+  }) async {
     try {
       final serviceEnabled = await Geolocator.isLocationServiceEnabled();
       if (!serviceEnabled) {
-        statusMessageNotifier.value = 'GPS do aparelho desativado.';
+        statusMessageNotifier.value = 'GPS do aparelho desativado. Ative a localização do celular.';
+        if (abrirConfiguracoesSeNecessario) {
+          await Geolocator.openLocationSettings();
+        }
         return false;
       }
 
@@ -155,8 +172,16 @@ class BackgroundLocationService {
         permission = await Geolocator.requestPermission();
       }
 
+      if (permission == LocationPermission.deniedForever) {
+        statusMessageNotifier.value =
+            'Permissão de localização bloqueada. Libere nas configurações do app.';
+        if (abrirConfiguracoesSeNecessario) {
+          await Geolocator.openAppSettings();
+        }
+        return false;
+      }
+
       if (permission == LocationPermission.denied ||
-          permission == LocationPermission.deniedForever ||
           permission == LocationPermission.unableToDetermine) {
         statusMessageNotifier.value = 'Permissão de localização não concedida.';
         return false;
@@ -174,6 +199,7 @@ class BackgroundLocationService {
     String viagemId, {
     RastreamentoPolicy? policy,
     bool solicitarPermissao = true,
+    bool abrirConfiguracoesSeNecessario = false,
   }) async {
     final effectivePolicy = policy ?? await carregarPoliticaEmpresa();
     if (!effectivePolicy.ativo) {
@@ -181,7 +207,10 @@ class BackgroundLocationService {
       return false;
     }
 
-    final permitted = await _garantirPermissao(solicitar: solicitarPermissao);
+    final permitted = await _garantirPermissao(
+      solicitar: solicitarPermissao,
+      abrirConfiguracoesSeNecessario: abrirConfiguracoesSeNecessario,
+    );
     if (!permitted) return false;
 
     await stopTracking();

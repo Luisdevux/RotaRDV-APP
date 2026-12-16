@@ -197,59 +197,72 @@ class _DetalhesViagemPageState extends State<DetalhesViagemPage> {
         return ValueListenableBuilder<int>(
           valueListenable: gps.pontosCapturadosNotifier,
           builder: (context, pontos, _) {
-            final ativoNestaViagem = isTracking && gps.activeViagemId == widget.viagem.uuid;
-            final cor = ativoNestaViagem ? colors.success : colors.warning;
-            return Container(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
-              decoration: BoxDecoration(
-                color: cor.withValues(alpha: 0.08),
-                borderRadius: AppRadius.mdRadius,
-                border: Border.all(color: cor.withValues(alpha: 0.28)),
-              ),
-              child: Row(
-                children: [
-                  Icon(
-                    ativoNestaViagem ? LucideIcons.navigation : LucideIcons.mapPinOff,
-                    size: 16,
-                    color: cor,
+            return ValueListenableBuilder<String?>(
+              valueListenable: gps.statusMessageNotifier,
+              builder: (context, statusMsg, _) {
+                final ativoNestaViagem = isTracking && gps.activeViagemId == widget.viagem.uuid;
+                final cor = ativoNestaViagem ? colors.success : colors.warning;
+                return Container(
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+                  decoration: BoxDecoration(
+                    color: cor.withValues(alpha: 0.08),
+                    borderRadius: AppRadius.mdRadius,
+                    border: Border.all(color: cor.withValues(alpha: 0.28)),
                   ),
-                  const SizedBox(width: AppSpacing.sm),
-                  Expanded(
-                    child: Text(
-                      ativoNestaViagem
-                          ? 'Auditoria GPS ativa em segundo plano • $pontos ponto(s) registrado(s)'
-                          : 'Auditoria GPS pausada (verifique permissão de localização)',
-                      style: GoogleFonts.lexend(
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w600,
-                        color: colors.textPrimary,
+                  child: Row(
+                    children: [
+                      Icon(
+                        ativoNestaViagem ? LucideIcons.navigation : LucideIcons.mapPinOff,
+                        size: 16,
+                        color: cor,
                       ),
-                    ),
-                  ),
-                  if (!ativoNestaViagem)
-                    TextButton(
-                      onPressed: () async {
-                        await gps.sincronizarComViagemAtiva(
-                          widget.viagem.uuid,
-                          solicitarPermissao: true,
-                        );
-                      },
-                      style: TextButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                        minimumSize: Size.zero,
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      ),
-                      child: Text(
-                        'Ativar',
-                        style: GoogleFonts.lexend(
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.bold,
-                          color: colors.primary,
+                      const SizedBox(width: AppSpacing.sm),
+                      Expanded(
+                        child: Text(
+                          ativoNestaViagem
+                              ? 'Auditoria GPS ativa em segundo plano • $pontos ponto(s) registrado(s)'
+                              : (statusMsg ?? 'Auditoria GPS pausada (verifique permissão de localização)'),
+                          style: GoogleFonts.lexend(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w600,
+                            color: colors.textPrimary,
+                          ),
                         ),
                       ),
-                    ),
-                ],
-              ),
+                      if (!ativoNestaViagem)
+                        TextButton(
+                          onPressed: () async {
+                            final ativou = await gps.sincronizarComViagemAtiva(
+                              widget.viagem.uuid,
+                              solicitarPermissao: true,
+                              abrirConfiguracoesSeNecessario: true,
+                            );
+                            if (!ativou && context.mounted) {
+                              final msg = gps.statusMessageNotifier.value ??
+                                  'Não foi possível ativar o GPS. Verifique as permissões do aparelho.';
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(content: Text(msg)),
+                              );
+                            }
+                          },
+                          style: TextButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                            minimumSize: Size.zero,
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          ),
+                          child: Text(
+                            'Ativar',
+                            style: GoogleFonts.lexend(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.bold,
+                              color: colors.primary,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                );
+              },
             );
           },
         );

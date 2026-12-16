@@ -134,6 +134,11 @@ class SyncService {
     _connectivitySubscription = Connectivity().onConnectivityChanged.listen((List<ConnectivityResult> results) async {
       final isOffline = results.contains(ConnectivityResult.none) || results.isEmpty;
       if (!isOffline) {
+        final prefs = await SharedPreferences.getInstance();
+        final token = prefs.getString('token');
+        if (token == null || token.isEmpty) {
+          return;
+        }
         debugPrint('[SyncService] Conexão com a internet restabelecida! Aguardando estabilização para sincronizar...');
         // Aguarda 1 segundo para garantir que a interface de rede do dispositivo estabilizou
         await Future.delayed(const Duration(milliseconds: 1000));
