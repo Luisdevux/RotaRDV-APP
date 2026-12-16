@@ -36,7 +36,7 @@ class AppSectionHeader extends StatelessWidget {
               ),
             ),
           ),
-          ?trailing,
+          if (trailing != null) trailing!,
         ],
       ),
     );

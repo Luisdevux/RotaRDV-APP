@@ -15,6 +15,15 @@ abstract class NovaDespesaDraftManager {
   static const String _keyLitros = 'despesa_draft_litros';
   static const String _keyKm = 'despesa_draft_km';
   static const String _keyCombustivel = 'despesa_draft_combustivel';
+  static const String _keyNumeroNota = 'despesa_draft_numero_nota';
+  static const String _keyValorLitro = 'despesa_draft_valor_litro';
+  static const String _keyTanqueCheio = 'despesa_draft_tanque_cheio';
+  static const String _keyPagoMotorista = 'despesa_draft_pago_motorista';
+  static const String _keyTipoRefeicao = 'despesa_draft_tipo_refeicao';
+  static const String _keyDataIso = 'despesa_draft_data_iso';
+  static const String _keyChaveNfe = 'despesa_draft_chave_nfe';
+  static const String _keyCnpjFornecedor = 'despesa_draft_cnpj_fornecedor';
+  static const String _keyOrigemLeitura = 'despesa_draft_origem_leitura';
 
   // Salva os campos preenchidos antes de abrir a câmera externa
   static Future<void> salvar({
@@ -26,6 +35,15 @@ abstract class NovaDespesaDraftManager {
     required String litros,
     required String km,
     required String combustivel,
+    String numeroNota = '',
+    String valorLitro = '',
+    bool tanqueCheio = true,
+    bool pagoPeloMotorista = false,
+    String? tipoRefeicao,
+    DateTime? dataDespesa,
+    String? chaveNfe,
+    String? cnpjFornecedor,
+    String? origemLeitura,
   }) async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -39,6 +57,33 @@ abstract class NovaDespesaDraftManager {
       await prefs.setString(_keyLitros, litros);
       await prefs.setString(_keyKm, km);
       await prefs.setString(_keyCombustivel, combustivel);
+      await prefs.setString(_keyNumeroNota, numeroNota);
+      await prefs.setString(_keyValorLitro, valorLitro);
+      await prefs.setBool(_keyTanqueCheio, tanqueCheio);
+      await prefs.setBool(_keyPagoMotorista, pagoPeloMotorista);
+      if (tipoRefeicao != null && tipoRefeicao.isNotEmpty) {
+        await prefs.setString(_keyTipoRefeicao, tipoRefeicao);
+      } else {
+        await prefs.remove(_keyTipoRefeicao);
+      }
+      if (dataDespesa != null) {
+        await prefs.setString(_keyDataIso, dataDespesa.toIso8601String());
+      }
+      if (chaveNfe != null && chaveNfe.isNotEmpty) {
+        await prefs.setString(_keyChaveNfe, chaveNfe);
+      } else {
+        await prefs.remove(_keyChaveNfe);
+      }
+      if (cnpjFornecedor != null && cnpjFornecedor.isNotEmpty) {
+        await prefs.setString(_keyCnpjFornecedor, cnpjFornecedor);
+      } else {
+        await prefs.remove(_keyCnpjFornecedor);
+      }
+      if (origemLeitura != null && origemLeitura.isNotEmpty) {
+        await prefs.setString(_keyOrigemLeitura, origemLeitura);
+      } else {
+        await prefs.remove(_keyOrigemLeitura);
+      }
     } catch (e) {
       debugPrint('[NovaDespesaDraftManager] Erro ao salvar rascunho: $e');
     }
@@ -57,6 +102,15 @@ abstract class NovaDespesaDraftManager {
         _keyLitros,
         _keyKm,
         _keyCombustivel,
+        _keyNumeroNota,
+        _keyValorLitro,
+        _keyTanqueCheio,
+        _keyPagoMotorista,
+        _keyTipoRefeicao,
+        _keyDataIso,
+        _keyChaveNfe,
+        _keyCnpjFornecedor,
+        _keyOrigemLeitura,
       ];
       for (final chave in chaves) {
         await prefs.remove(chave);

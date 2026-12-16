@@ -411,4 +411,64 @@ void main() {
       expect(result.text, equals(''));
     });
   });
+
+  group('DespesaViewModel - Políticas Configuráveis da Transportadora (Nº Nota e Comprovante)', () {
+    final viagemMock = ViagemCollection()
+      ..uuid = 'viagem-policy-001'
+      ..kmInicial = 100000.0
+      ..status = 'em_andamento';
+
+    test('deve exigir numeroNota e foto comprovante apenas em ABASTECIMENTO quando configurado pela empresa', () {
+      // Sem número de nota em abastecimento -> bloqueia
+      final erroSemNota = DespesaViewModel.validarLancamento(
+        valorTotal: 650.0,
+        tipo: 'ABASTECIMENTO',
+        viagem: viagemMock,
+        litros: 100.0,
+        kmAtual: 100500.0,
+        exigirNumeroNota: true,
+        numeroNota: '',
+      );
+      expect(erroSemNota, isNotNull);
+
+      // Sem foto em abastecimento quando exigirComprovante=true -> bloqueia
+      final erroSemFotoAbast = DespesaViewModel.validarLancamento(
+        valorTotal: 650.0,
+        tipo: 'ABASTECIMENTO',
+        viagem: viagemMock,
+        litros: 100.0,
+        kmAtual: 100500.0,
+        exigirNumeroNota: true,
+        numeroNota: '824693',
+        exigirComprovante: true,
+        temComprovante: false,
+      );
+      expect(erroSemFotoAbast, isNotNull);
+
+      // Com nota e foto -> aprova
+      final abastOk = DespesaViewModel.validarLancamento(
+        valorTotal: 650.0,
+        tipo: 'ABASTECIMENTO',
+        viagem: viagemMock,
+        litros: 100.0,
+        kmAtual: 100500.0,
+        exigirNumeroNota: true,
+        numeroNota: '824693',
+        exigirComprovante: true,
+        temComprovante: true,
+      );
+      expect(abastOk, isNull);
+
+      // ALIMENTACAO não deve ser bloqueada por exigirComprovante (regra específica de abastecimento, alinhada à API)
+      final alimOk = DespesaViewModel.validarLancamento(
+        valorTotal: 45.0,
+        tipo: 'ALIMENTACAO',
+        viagem: viagemMock,
+        exigirNumeroNota: true,
+        exigirComprovante: true,
+        temComprovante: false,
+      );
+      expect(alimOk, isNull);
+    });
+  });
 }

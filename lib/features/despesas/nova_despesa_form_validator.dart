@@ -93,10 +93,16 @@ abstract class NovaDespesaFormValidator {
     double? capacidadeTanque,
     double? capacidadeArla,
     String? combustivelPreferencial,
+    String textoNumeroNota = '',
+    bool exigirNumeroNota = false,
+    bool exigirComprovante = false,
+    bool temComprovante = false,
   }) {
     if (valorTotal <= 0) return false;
 
     if (categoria == CategoriaDespesa.abastecimento) {
+      if (exigirComprovante && !temComprovante) return false;
+      if (exigirNumeroNota && textoNumeroNota.trim().isEmpty) return false;
       final litros = parseNumero(textoLitros);
       if (litros == null || litros <= 0 || litros > 50000) return false;
 
@@ -143,12 +149,22 @@ abstract class NovaDespesaFormValidator {
     double? capacidadeTanque,
     double? capacidadeArla,
     String? combustivelPreferencial,
+    String textoNumeroNota = '',
+    bool exigirNumeroNota = false,
+    bool exigirComprovante = false,
+    bool temComprovante = false,
   }) {
     if (valorTotal <= 0) {
       return 'Informe o valor total da despesa para habilitar o salvamento.';
     }
 
     if (categoria == CategoriaDespesa.abastecimento) {
+      if (exigirComprovante && !temComprovante) {
+        return 'Anexe a foto do comprovante de abastecimento (obrigatório pela transportadora).';
+      }
+      if (exigirNumeroNota && textoNumeroNota.trim().isEmpty) {
+        return 'Informe o número da nota ou cupom fiscal (obrigatório pela transportadora).';
+      }
       final litros = parseNumero(textoLitros);
       if (litros == null || litros <= 0) {
         return 'Informe a quantidade de litros abastecidos.';

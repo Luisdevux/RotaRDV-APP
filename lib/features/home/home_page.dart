@@ -72,7 +72,7 @@ class _HomePageState extends State<HomePage> {
     final userName = user?['nome'] ?? 'Motorista';
     final userPhotoUrl = user?['foto_perfil'];
 
-    final ViagemCollection? viagemAtiva = homeVM.ultimasViagens.cast<ViagemCollection?>().firstWhere(
+    final ViagemCollection? viagemAtiva = homeVM.todasViagens.cast<ViagemCollection?>().firstWhere(
           (v) => v?.status == ViagemStatus.emAndamento,
           orElse: () => null,
         );

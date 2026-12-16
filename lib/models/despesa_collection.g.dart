@@ -17,78 +17,153 @@ const DespesaCollectionSchema = CollectionSchema(
   name: r'DespesaCollection',
   id: 2808925843699576456,
   properties: {
-    r'data': PropertySchema(
+    r'chaveNfe': PropertySchema(
       id: 0,
+      name: r'chaveNfe',
+      type: IsarType.string,
+    ),
+    r'cnpjFornecedor': PropertySchema(
+      id: 1,
+      name: r'cnpjFornecedor',
+      type: IsarType.string,
+    ),
+    r'data': PropertySchema(
+      id: 2,
       name: r'data',
       type: IsarType.dateTime,
     ),
     r'descricao': PropertySchema(
-      id: 1,
+      id: 3,
       name: r'descricao',
       type: IsarType.string,
     ),
     r'fotoAnexoLocalPath': PropertySchema(
-      id: 2,
+      id: 4,
       name: r'fotoAnexoLocalPath',
       type: IsarType.string,
     ),
     r'fotoAnexoUrl': PropertySchema(
-      id: 3,
+      id: 5,
       name: r'fotoAnexoUrl',
       type: IsarType.string,
     ),
     r'fotoTiradaNoApp': PropertySchema(
-      id: 4,
+      id: 6,
       name: r'fotoTiradaNoApp',
       type: IsarType.bool,
     ),
     r'kmAtual': PropertySchema(
-      id: 5,
+      id: 7,
       name: r'kmAtual',
       type: IsarType.double,
     ),
+    r'latitude': PropertySchema(
+      id: 8,
+      name: r'latitude',
+      type: IsarType.double,
+    ),
     r'litros': PropertySchema(
-      id: 6,
+      id: 9,
       name: r'litros',
       type: IsarType.double,
     ),
     r'local': PropertySchema(
-      id: 7,
+      id: 10,
       name: r'local',
       type: IsarType.string,
     ),
+    r'longitude': PropertySchema(
+      id: 11,
+      name: r'longitude',
+      type: IsarType.double,
+    ),
+    r'motivoErroValidacao': PropertySchema(
+      id: 12,
+      name: r'motivoErroValidacao',
+      type: IsarType.string,
+    ),
+    r'motivoReprovacao': PropertySchema(
+      id: 13,
+      name: r'motivoReprovacao',
+      type: IsarType.string,
+    ),
+    r'numeroNota': PropertySchema(
+      id: 14,
+      name: r'numeroNota',
+      type: IsarType.string,
+    ),
+    r'oficinaNome': PropertySchema(
+      id: 15,
+      name: r'oficinaNome',
+      type: IsarType.string,
+    ),
+    r'origemLeitura': PropertySchema(
+      id: 16,
+      name: r'origemLeitura',
+      type: IsarType.string,
+    ),
+    r'pagoPeloMotorista': PropertySchema(
+      id: 17,
+      name: r'pagoPeloMotorista',
+      type: IsarType.bool,
+    ),
+    r'pracaNome': PropertySchema(
+      id: 18,
+      name: r'pracaNome',
+      type: IsarType.string,
+    ),
+    r'precisaoGps': PropertySchema(
+      id: 19,
+      name: r'precisaoGps',
+      type: IsarType.double,
+    ),
+    r'statusAuditoria': PropertySchema(
+      id: 20,
+      name: r'statusAuditoria',
+      type: IsarType.string,
+    ),
     r'statusSincronizacao': PropertySchema(
-      id: 8,
+      id: 21,
       name: r'statusSincronizacao',
       type: IsarType.string,
     ),
+    r'tanqueCheio': PropertySchema(
+      id: 22,
+      name: r'tanqueCheio',
+      type: IsarType.bool,
+    ),
     r'tipo': PropertySchema(
-      id: 9,
+      id: 23,
       name: r'tipo',
       type: IsarType.string,
     ),
     r'tipoCombustivel': PropertySchema(
-      id: 10,
+      id: 24,
       name: r'tipoCombustivel',
       type: IsarType.string,
     ),
+    r'tipoRefeicao': PropertySchema(
+      id: 25,
+      name: r'tipoRefeicao',
+      type: IsarType.string,
+    ),
     r'uuid': PropertySchema(
-      id: 11,
+      id: 26,
       name: r'uuid',
       type: IsarType.string,
     ),
     r'valorLitro': PropertySchema(
-      id: 12,
+      id: 27,
       name: r'valorLitro',
       type: IsarType.double,
     ),
     r'valorTotal': PropertySchema(
-      id: 13,
+      id: 28,
       name: r'valorTotal',
       type: IsarType.double,
     ),
     r'viagemId': PropertySchema(
-      id: 14,
+      id: 29,
       name: r'viagemId',
       type: IsarType.string,
     )
@@ -154,6 +229,18 @@ int _despesaCollectionEstimateSize(
 ) {
   var bytesCount = offsets.last;
   {
+    final value = object.chaveNfe;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
+  {
+    final value = object.cnpjFornecedor;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
+  {
     final value = object.descricao;
     if (value != null) {
       bytesCount += 3 + value.length * 3;
@@ -177,10 +264,58 @@ int _despesaCollectionEstimateSize(
       bytesCount += 3 + value.length * 3;
     }
   }
+  {
+    final value = object.motivoErroValidacao;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
+  {
+    final value = object.motivoReprovacao;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
+  {
+    final value = object.numeroNota;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
+  {
+    final value = object.oficinaNome;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
+  {
+    final value = object.origemLeitura;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
+  {
+    final value = object.pracaNome;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
+  {
+    final value = object.statusAuditoria;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
   bytesCount += 3 + object.statusSincronizacao.length * 3;
   bytesCount += 3 + object.tipo.length * 3;
   {
     final value = object.tipoCombustivel;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
+  {
+    final value = object.tipoRefeicao;
     if (value != null) {
       bytesCount += 3 + value.length * 3;
     }
@@ -196,21 +331,36 @@ void _despesaCollectionSerialize(
   List<int> offsets,
   Map<Type, List<int>> allOffsets,
 ) {
-  writer.writeDateTime(offsets[0], object.data);
-  writer.writeString(offsets[1], object.descricao);
-  writer.writeString(offsets[2], object.fotoAnexoLocalPath);
-  writer.writeString(offsets[3], object.fotoAnexoUrl);
-  writer.writeBool(offsets[4], object.fotoTiradaNoApp);
-  writer.writeDouble(offsets[5], object.kmAtual);
-  writer.writeDouble(offsets[6], object.litros);
-  writer.writeString(offsets[7], object.local);
-  writer.writeString(offsets[8], object.statusSincronizacao);
-  writer.writeString(offsets[9], object.tipo);
-  writer.writeString(offsets[10], object.tipoCombustivel);
-  writer.writeString(offsets[11], object.uuid);
-  writer.writeDouble(offsets[12], object.valorLitro);
-  writer.writeDouble(offsets[13], object.valorTotal);
-  writer.writeString(offsets[14], object.viagemId);
+  writer.writeString(offsets[0], object.chaveNfe);
+  writer.writeString(offsets[1], object.cnpjFornecedor);
+  writer.writeDateTime(offsets[2], object.data);
+  writer.writeString(offsets[3], object.descricao);
+  writer.writeString(offsets[4], object.fotoAnexoLocalPath);
+  writer.writeString(offsets[5], object.fotoAnexoUrl);
+  writer.writeBool(offsets[6], object.fotoTiradaNoApp);
+  writer.writeDouble(offsets[7], object.kmAtual);
+  writer.writeDouble(offsets[8], object.latitude);
+  writer.writeDouble(offsets[9], object.litros);
+  writer.writeString(offsets[10], object.local);
+  writer.writeDouble(offsets[11], object.longitude);
+  writer.writeString(offsets[12], object.motivoErroValidacao);
+  writer.writeString(offsets[13], object.motivoReprovacao);
+  writer.writeString(offsets[14], object.numeroNota);
+  writer.writeString(offsets[15], object.oficinaNome);
+  writer.writeString(offsets[16], object.origemLeitura);
+  writer.writeBool(offsets[17], object.pagoPeloMotorista);
+  writer.writeString(offsets[18], object.pracaNome);
+  writer.writeDouble(offsets[19], object.precisaoGps);
+  writer.writeString(offsets[20], object.statusAuditoria);
+  writer.writeString(offsets[21], object.statusSincronizacao);
+  writer.writeBool(offsets[22], object.tanqueCheio);
+  writer.writeString(offsets[23], object.tipo);
+  writer.writeString(offsets[24], object.tipoCombustivel);
+  writer.writeString(offsets[25], object.tipoRefeicao);
+  writer.writeString(offsets[26], object.uuid);
+  writer.writeDouble(offsets[27], object.valorLitro);
+  writer.writeDouble(offsets[28], object.valorTotal);
+  writer.writeString(offsets[29], object.viagemId);
 }
 
 DespesaCollection _despesaCollectionDeserialize(
@@ -220,22 +370,37 @@ DespesaCollection _despesaCollectionDeserialize(
   Map<Type, List<int>> allOffsets,
 ) {
   final object = DespesaCollection();
-  object.data = reader.readDateTime(offsets[0]);
-  object.descricao = reader.readStringOrNull(offsets[1]);
-  object.fotoAnexoLocalPath = reader.readStringOrNull(offsets[2]);
-  object.fotoAnexoUrl = reader.readStringOrNull(offsets[3]);
-  object.fotoTiradaNoApp = reader.readBoolOrNull(offsets[4]);
+  object.chaveNfe = reader.readStringOrNull(offsets[0]);
+  object.cnpjFornecedor = reader.readStringOrNull(offsets[1]);
+  object.data = reader.readDateTime(offsets[2]);
+  object.descricao = reader.readStringOrNull(offsets[3]);
+  object.fotoAnexoLocalPath = reader.readStringOrNull(offsets[4]);
+  object.fotoAnexoUrl = reader.readStringOrNull(offsets[5]);
+  object.fotoTiradaNoApp = reader.readBoolOrNull(offsets[6]);
   object.id = id;
-  object.kmAtual = reader.readDoubleOrNull(offsets[5]);
-  object.litros = reader.readDoubleOrNull(offsets[6]);
-  object.local = reader.readStringOrNull(offsets[7]);
-  object.statusSincronizacao = reader.readString(offsets[8]);
-  object.tipo = reader.readString(offsets[9]);
-  object.tipoCombustivel = reader.readStringOrNull(offsets[10]);
-  object.uuid = reader.readString(offsets[11]);
-  object.valorLitro = reader.readDoubleOrNull(offsets[12]);
-  object.valorTotal = reader.readDouble(offsets[13]);
-  object.viagemId = reader.readString(offsets[14]);
+  object.kmAtual = reader.readDoubleOrNull(offsets[7]);
+  object.latitude = reader.readDoubleOrNull(offsets[8]);
+  object.litros = reader.readDoubleOrNull(offsets[9]);
+  object.local = reader.readStringOrNull(offsets[10]);
+  object.longitude = reader.readDoubleOrNull(offsets[11]);
+  object.motivoErroValidacao = reader.readStringOrNull(offsets[12]);
+  object.motivoReprovacao = reader.readStringOrNull(offsets[13]);
+  object.numeroNota = reader.readStringOrNull(offsets[14]);
+  object.oficinaNome = reader.readStringOrNull(offsets[15]);
+  object.origemLeitura = reader.readStringOrNull(offsets[16]);
+  object.pagoPeloMotorista = reader.readBoolOrNull(offsets[17]);
+  object.pracaNome = reader.readStringOrNull(offsets[18]);
+  object.precisaoGps = reader.readDoubleOrNull(offsets[19]);
+  object.statusAuditoria = reader.readStringOrNull(offsets[20]);
+  object.statusSincronizacao = reader.readString(offsets[21]);
+  object.tanqueCheio = reader.readBoolOrNull(offsets[22]);
+  object.tipo = reader.readString(offsets[23]);
+  object.tipoCombustivel = reader.readStringOrNull(offsets[24]);
+  object.tipoRefeicao = reader.readStringOrNull(offsets[25]);
+  object.uuid = reader.readString(offsets[26]);
+  object.valorLitro = reader.readDoubleOrNull(offsets[27]);
+  object.valorTotal = reader.readDouble(offsets[28]);
+  object.viagemId = reader.readString(offsets[29]);
   return object;
 }
 
@@ -247,34 +412,64 @@ P _despesaCollectionDeserializeProp<P>(
 ) {
   switch (propertyId) {
     case 0:
-      return (reader.readDateTime(offset)) as P;
+      return (reader.readStringOrNull(offset)) as P;
     case 1:
       return (reader.readStringOrNull(offset)) as P;
     case 2:
-      return (reader.readStringOrNull(offset)) as P;
+      return (reader.readDateTime(offset)) as P;
     case 3:
       return (reader.readStringOrNull(offset)) as P;
     case 4:
-      return (reader.readBoolOrNull(offset)) as P;
-    case 5:
-      return (reader.readDoubleOrNull(offset)) as P;
-    case 6:
-      return (reader.readDoubleOrNull(offset)) as P;
-    case 7:
       return (reader.readStringOrNull(offset)) as P;
+    case 5:
+      return (reader.readStringOrNull(offset)) as P;
+    case 6:
+      return (reader.readBoolOrNull(offset)) as P;
+    case 7:
+      return (reader.readDoubleOrNull(offset)) as P;
     case 8:
-      return (reader.readString(offset)) as P;
+      return (reader.readDoubleOrNull(offset)) as P;
     case 9:
-      return (reader.readString(offset)) as P;
+      return (reader.readDoubleOrNull(offset)) as P;
     case 10:
       return (reader.readStringOrNull(offset)) as P;
     case 11:
-      return (reader.readString(offset)) as P;
-    case 12:
       return (reader.readDoubleOrNull(offset)) as P;
+    case 12:
+      return (reader.readStringOrNull(offset)) as P;
     case 13:
-      return (reader.readDouble(offset)) as P;
+      return (reader.readStringOrNull(offset)) as P;
     case 14:
+      return (reader.readStringOrNull(offset)) as P;
+    case 15:
+      return (reader.readStringOrNull(offset)) as P;
+    case 16:
+      return (reader.readStringOrNull(offset)) as P;
+    case 17:
+      return (reader.readBoolOrNull(offset)) as P;
+    case 18:
+      return (reader.readStringOrNull(offset)) as P;
+    case 19:
+      return (reader.readDoubleOrNull(offset)) as P;
+    case 20:
+      return (reader.readStringOrNull(offset)) as P;
+    case 21:
+      return (reader.readString(offset)) as P;
+    case 22:
+      return (reader.readBoolOrNull(offset)) as P;
+    case 23:
+      return (reader.readString(offset)) as P;
+    case 24:
+      return (reader.readStringOrNull(offset)) as P;
+    case 25:
+      return (reader.readStringOrNull(offset)) as P;
+    case 26:
+      return (reader.readString(offset)) as P;
+    case 27:
+      return (reader.readDoubleOrNull(offset)) as P;
+    case 28:
+      return (reader.readDouble(offset)) as P;
+    case 29:
       return (reader.readString(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
@@ -567,6 +762,314 @@ extension DespesaCollectionQueryWhere
 
 extension DespesaCollectionQueryFilter
     on QueryBuilder<DespesaCollection, DespesaCollection, QFilterCondition> {
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      chaveNfeIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'chaveNfe',
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      chaveNfeIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'chaveNfe',
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      chaveNfeEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'chaveNfe',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      chaveNfeGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'chaveNfe',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      chaveNfeLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'chaveNfe',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      chaveNfeBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'chaveNfe',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      chaveNfeStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'chaveNfe',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      chaveNfeEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'chaveNfe',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      chaveNfeContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'chaveNfe',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      chaveNfeMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'chaveNfe',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      chaveNfeIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'chaveNfe',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      chaveNfeIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'chaveNfe',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      cnpjFornecedorIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'cnpjFornecedor',
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      cnpjFornecedorIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'cnpjFornecedor',
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      cnpjFornecedorEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'cnpjFornecedor',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      cnpjFornecedorGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'cnpjFornecedor',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      cnpjFornecedorLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'cnpjFornecedor',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      cnpjFornecedorBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'cnpjFornecedor',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      cnpjFornecedorStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'cnpjFornecedor',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      cnpjFornecedorEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'cnpjFornecedor',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      cnpjFornecedorContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'cnpjFornecedor',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      cnpjFornecedorMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'cnpjFornecedor',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      cnpjFornecedorIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'cnpjFornecedor',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      cnpjFornecedorIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'cnpjFornecedor',
+        value: '',
+      ));
+    });
+  }
+
   QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
       dataEqualTo(DateTime value) {
     return QueryBuilder.apply(this, (query) {
@@ -1254,6 +1757,90 @@ extension DespesaCollectionQueryFilter
   }
 
   QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      latitudeIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'latitude',
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      latitudeIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'latitude',
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      latitudeEqualTo(
+    double? value, {
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'latitude',
+        value: value,
+        epsilon: epsilon,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      latitudeGreaterThan(
+    double? value, {
+    bool include = false,
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'latitude',
+        value: value,
+        epsilon: epsilon,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      latitudeLessThan(
+    double? value, {
+    bool include = false,
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'latitude',
+        value: value,
+        epsilon: epsilon,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      latitudeBetween(
+    double? lower,
+    double? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'latitude',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        epsilon: epsilon,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
       litrosIsNull() {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(const FilterCondition.isNull(
@@ -1492,6 +2079,1280 @@ extension DespesaCollectionQueryFilter
   }
 
   QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      longitudeIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'longitude',
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      longitudeIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'longitude',
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      longitudeEqualTo(
+    double? value, {
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'longitude',
+        value: value,
+        epsilon: epsilon,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      longitudeGreaterThan(
+    double? value, {
+    bool include = false,
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'longitude',
+        value: value,
+        epsilon: epsilon,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      longitudeLessThan(
+    double? value, {
+    bool include = false,
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'longitude',
+        value: value,
+        epsilon: epsilon,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      longitudeBetween(
+    double? lower,
+    double? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'longitude',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        epsilon: epsilon,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      motivoErroValidacaoIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'motivoErroValidacao',
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      motivoErroValidacaoIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'motivoErroValidacao',
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      motivoErroValidacaoEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'motivoErroValidacao',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      motivoErroValidacaoGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'motivoErroValidacao',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      motivoErroValidacaoLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'motivoErroValidacao',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      motivoErroValidacaoBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'motivoErroValidacao',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      motivoErroValidacaoStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'motivoErroValidacao',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      motivoErroValidacaoEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'motivoErroValidacao',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      motivoErroValidacaoContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'motivoErroValidacao',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      motivoErroValidacaoMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'motivoErroValidacao',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      motivoErroValidacaoIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'motivoErroValidacao',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      motivoErroValidacaoIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'motivoErroValidacao',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      motivoReprovacaoIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'motivoReprovacao',
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      motivoReprovacaoIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'motivoReprovacao',
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      motivoReprovacaoEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'motivoReprovacao',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      motivoReprovacaoGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'motivoReprovacao',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      motivoReprovacaoLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'motivoReprovacao',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      motivoReprovacaoBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'motivoReprovacao',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      motivoReprovacaoStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'motivoReprovacao',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      motivoReprovacaoEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'motivoReprovacao',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      motivoReprovacaoContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'motivoReprovacao',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      motivoReprovacaoMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'motivoReprovacao',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      motivoReprovacaoIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'motivoReprovacao',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      motivoReprovacaoIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'motivoReprovacao',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      numeroNotaIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'numeroNota',
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      numeroNotaIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'numeroNota',
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      numeroNotaEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'numeroNota',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      numeroNotaGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'numeroNota',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      numeroNotaLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'numeroNota',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      numeroNotaBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'numeroNota',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      numeroNotaStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'numeroNota',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      numeroNotaEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'numeroNota',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      numeroNotaContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'numeroNota',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      numeroNotaMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'numeroNota',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      numeroNotaIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'numeroNota',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      numeroNotaIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'numeroNota',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      oficinaNomeIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'oficinaNome',
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      oficinaNomeIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'oficinaNome',
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      oficinaNomeEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'oficinaNome',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      oficinaNomeGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'oficinaNome',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      oficinaNomeLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'oficinaNome',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      oficinaNomeBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'oficinaNome',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      oficinaNomeStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'oficinaNome',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      oficinaNomeEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'oficinaNome',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      oficinaNomeContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'oficinaNome',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      oficinaNomeMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'oficinaNome',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      oficinaNomeIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'oficinaNome',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      oficinaNomeIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'oficinaNome',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      origemLeituraIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'origemLeitura',
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      origemLeituraIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'origemLeitura',
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      origemLeituraEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'origemLeitura',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      origemLeituraGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'origemLeitura',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      origemLeituraLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'origemLeitura',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      origemLeituraBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'origemLeitura',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      origemLeituraStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'origemLeitura',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      origemLeituraEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'origemLeitura',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      origemLeituraContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'origemLeitura',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      origemLeituraMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'origemLeitura',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      origemLeituraIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'origemLeitura',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      origemLeituraIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'origemLeitura',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      pagoPeloMotoristaIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'pagoPeloMotorista',
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      pagoPeloMotoristaIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'pagoPeloMotorista',
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      pagoPeloMotoristaEqualTo(bool? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'pagoPeloMotorista',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      pracaNomeIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'pracaNome',
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      pracaNomeIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'pracaNome',
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      pracaNomeEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'pracaNome',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      pracaNomeGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'pracaNome',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      pracaNomeLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'pracaNome',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      pracaNomeBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'pracaNome',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      pracaNomeStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'pracaNome',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      pracaNomeEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'pracaNome',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      pracaNomeContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'pracaNome',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      pracaNomeMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'pracaNome',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      pracaNomeIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'pracaNome',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      pracaNomeIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'pracaNome',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      precisaoGpsIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'precisaoGps',
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      precisaoGpsIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'precisaoGps',
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      precisaoGpsEqualTo(
+    double? value, {
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'precisaoGps',
+        value: value,
+        epsilon: epsilon,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      precisaoGpsGreaterThan(
+    double? value, {
+    bool include = false,
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'precisaoGps',
+        value: value,
+        epsilon: epsilon,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      precisaoGpsLessThan(
+    double? value, {
+    bool include = false,
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'precisaoGps',
+        value: value,
+        epsilon: epsilon,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      precisaoGpsBetween(
+    double? lower,
+    double? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'precisaoGps',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        epsilon: epsilon,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      statusAuditoriaIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'statusAuditoria',
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      statusAuditoriaIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'statusAuditoria',
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      statusAuditoriaEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'statusAuditoria',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      statusAuditoriaGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'statusAuditoria',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      statusAuditoriaLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'statusAuditoria',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      statusAuditoriaBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'statusAuditoria',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      statusAuditoriaStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'statusAuditoria',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      statusAuditoriaEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'statusAuditoria',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      statusAuditoriaContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'statusAuditoria',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      statusAuditoriaMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'statusAuditoria',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      statusAuditoriaIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'statusAuditoria',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      statusAuditoriaIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'statusAuditoria',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
       statusSincronizacaoEqualTo(
     String value, {
     bool caseSensitive = true,
@@ -1623,6 +3484,34 @@ extension DespesaCollectionQueryFilter
       return query.addFilterCondition(FilterCondition.greaterThan(
         property: r'statusSincronizacao',
         value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      tanqueCheioIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'tanqueCheio',
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      tanqueCheioIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'tanqueCheio',
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      tanqueCheioEqualTo(bool? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'tanqueCheio',
+        value: value,
       ));
     });
   }
@@ -1912,6 +3801,160 @@ extension DespesaCollectionQueryFilter
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(FilterCondition.greaterThan(
         property: r'tipoCombustivel',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      tipoRefeicaoIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'tipoRefeicao',
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      tipoRefeicaoIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'tipoRefeicao',
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      tipoRefeicaoEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'tipoRefeicao',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      tipoRefeicaoGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'tipoRefeicao',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      tipoRefeicaoLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'tipoRefeicao',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      tipoRefeicaoBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'tipoRefeicao',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      tipoRefeicaoStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'tipoRefeicao',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      tipoRefeicaoEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'tipoRefeicao',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      tipoRefeicaoContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'tipoRefeicao',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      tipoRefeicaoMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'tipoRefeicao',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      tipoRefeicaoIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'tipoRefeicao',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterFilterCondition>
+      tipoRefeicaoIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'tipoRefeicao',
         value: '',
       ));
     });
@@ -2349,6 +4392,34 @@ extension DespesaCollectionQueryLinks
 extension DespesaCollectionQuerySortBy
     on QueryBuilder<DespesaCollection, DespesaCollection, QSortBy> {
   QueryBuilder<DespesaCollection, DespesaCollection, QAfterSortBy>
+      sortByChaveNfe() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'chaveNfe', Sort.asc);
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterSortBy>
+      sortByChaveNfeDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'chaveNfe', Sort.desc);
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterSortBy>
+      sortByCnpjFornecedor() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'cnpjFornecedor', Sort.asc);
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterSortBy>
+      sortByCnpjFornecedorDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'cnpjFornecedor', Sort.desc);
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterSortBy>
       sortByData() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'data', Sort.asc);
@@ -2433,6 +4504,20 @@ extension DespesaCollectionQuerySortBy
   }
 
   QueryBuilder<DespesaCollection, DespesaCollection, QAfterSortBy>
+      sortByLatitude() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'latitude', Sort.asc);
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterSortBy>
+      sortByLatitudeDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'latitude', Sort.desc);
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterSortBy>
       sortByLitros() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'litros', Sort.asc);
@@ -2461,6 +4546,146 @@ extension DespesaCollectionQuerySortBy
   }
 
   QueryBuilder<DespesaCollection, DespesaCollection, QAfterSortBy>
+      sortByLongitude() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'longitude', Sort.asc);
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterSortBy>
+      sortByLongitudeDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'longitude', Sort.desc);
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterSortBy>
+      sortByMotivoErroValidacao() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'motivoErroValidacao', Sort.asc);
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterSortBy>
+      sortByMotivoErroValidacaoDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'motivoErroValidacao', Sort.desc);
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterSortBy>
+      sortByMotivoReprovacao() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'motivoReprovacao', Sort.asc);
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterSortBy>
+      sortByMotivoReprovacaoDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'motivoReprovacao', Sort.desc);
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterSortBy>
+      sortByNumeroNota() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'numeroNota', Sort.asc);
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterSortBy>
+      sortByNumeroNotaDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'numeroNota', Sort.desc);
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterSortBy>
+      sortByOficinaNome() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'oficinaNome', Sort.asc);
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterSortBy>
+      sortByOficinaNomeDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'oficinaNome', Sort.desc);
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterSortBy>
+      sortByOrigemLeitura() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'origemLeitura', Sort.asc);
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterSortBy>
+      sortByOrigemLeituraDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'origemLeitura', Sort.desc);
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterSortBy>
+      sortByPagoPeloMotorista() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'pagoPeloMotorista', Sort.asc);
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterSortBy>
+      sortByPagoPeloMotoristaDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'pagoPeloMotorista', Sort.desc);
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterSortBy>
+      sortByPracaNome() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'pracaNome', Sort.asc);
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterSortBy>
+      sortByPracaNomeDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'pracaNome', Sort.desc);
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterSortBy>
+      sortByPrecisaoGps() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'precisaoGps', Sort.asc);
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterSortBy>
+      sortByPrecisaoGpsDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'precisaoGps', Sort.desc);
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterSortBy>
+      sortByStatusAuditoria() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'statusAuditoria', Sort.asc);
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterSortBy>
+      sortByStatusAuditoriaDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'statusAuditoria', Sort.desc);
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterSortBy>
       sortByStatusSincronizacao() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'statusSincronizacao', Sort.asc);
@@ -2471,6 +4696,20 @@ extension DespesaCollectionQuerySortBy
       sortByStatusSincronizacaoDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'statusSincronizacao', Sort.desc);
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterSortBy>
+      sortByTanqueCheio() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'tanqueCheio', Sort.asc);
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterSortBy>
+      sortByTanqueCheioDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'tanqueCheio', Sort.desc);
     });
   }
 
@@ -2499,6 +4738,20 @@ extension DespesaCollectionQuerySortBy
       sortByTipoCombustivelDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'tipoCombustivel', Sort.desc);
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterSortBy>
+      sortByTipoRefeicao() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'tipoRefeicao', Sort.asc);
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterSortBy>
+      sortByTipoRefeicaoDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'tipoRefeicao', Sort.desc);
     });
   }
 
@@ -2561,6 +4814,34 @@ extension DespesaCollectionQuerySortBy
 
 extension DespesaCollectionQuerySortThenBy
     on QueryBuilder<DespesaCollection, DespesaCollection, QSortThenBy> {
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterSortBy>
+      thenByChaveNfe() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'chaveNfe', Sort.asc);
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterSortBy>
+      thenByChaveNfeDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'chaveNfe', Sort.desc);
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterSortBy>
+      thenByCnpjFornecedor() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'cnpjFornecedor', Sort.asc);
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterSortBy>
+      thenByCnpjFornecedorDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'cnpjFornecedor', Sort.desc);
+    });
+  }
+
   QueryBuilder<DespesaCollection, DespesaCollection, QAfterSortBy>
       thenByData() {
     return QueryBuilder.apply(this, (query) {
@@ -2659,6 +4940,20 @@ extension DespesaCollectionQuerySortThenBy
   }
 
   QueryBuilder<DespesaCollection, DespesaCollection, QAfterSortBy>
+      thenByLatitude() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'latitude', Sort.asc);
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterSortBy>
+      thenByLatitudeDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'latitude', Sort.desc);
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterSortBy>
       thenByLitros() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'litros', Sort.asc);
@@ -2687,6 +4982,146 @@ extension DespesaCollectionQuerySortThenBy
   }
 
   QueryBuilder<DespesaCollection, DespesaCollection, QAfterSortBy>
+      thenByLongitude() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'longitude', Sort.asc);
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterSortBy>
+      thenByLongitudeDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'longitude', Sort.desc);
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterSortBy>
+      thenByMotivoErroValidacao() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'motivoErroValidacao', Sort.asc);
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterSortBy>
+      thenByMotivoErroValidacaoDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'motivoErroValidacao', Sort.desc);
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterSortBy>
+      thenByMotivoReprovacao() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'motivoReprovacao', Sort.asc);
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterSortBy>
+      thenByMotivoReprovacaoDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'motivoReprovacao', Sort.desc);
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterSortBy>
+      thenByNumeroNota() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'numeroNota', Sort.asc);
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterSortBy>
+      thenByNumeroNotaDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'numeroNota', Sort.desc);
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterSortBy>
+      thenByOficinaNome() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'oficinaNome', Sort.asc);
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterSortBy>
+      thenByOficinaNomeDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'oficinaNome', Sort.desc);
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterSortBy>
+      thenByOrigemLeitura() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'origemLeitura', Sort.asc);
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterSortBy>
+      thenByOrigemLeituraDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'origemLeitura', Sort.desc);
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterSortBy>
+      thenByPagoPeloMotorista() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'pagoPeloMotorista', Sort.asc);
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterSortBy>
+      thenByPagoPeloMotoristaDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'pagoPeloMotorista', Sort.desc);
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterSortBy>
+      thenByPracaNome() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'pracaNome', Sort.asc);
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterSortBy>
+      thenByPracaNomeDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'pracaNome', Sort.desc);
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterSortBy>
+      thenByPrecisaoGps() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'precisaoGps', Sort.asc);
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterSortBy>
+      thenByPrecisaoGpsDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'precisaoGps', Sort.desc);
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterSortBy>
+      thenByStatusAuditoria() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'statusAuditoria', Sort.asc);
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterSortBy>
+      thenByStatusAuditoriaDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'statusAuditoria', Sort.desc);
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterSortBy>
       thenByStatusSincronizacao() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'statusSincronizacao', Sort.asc);
@@ -2697,6 +5132,20 @@ extension DespesaCollectionQuerySortThenBy
       thenByStatusSincronizacaoDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'statusSincronizacao', Sort.desc);
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterSortBy>
+      thenByTanqueCheio() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'tanqueCheio', Sort.asc);
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterSortBy>
+      thenByTanqueCheioDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'tanqueCheio', Sort.desc);
     });
   }
 
@@ -2725,6 +5174,20 @@ extension DespesaCollectionQuerySortThenBy
       thenByTipoCombustivelDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'tipoCombustivel', Sort.desc);
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterSortBy>
+      thenByTipoRefeicao() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'tipoRefeicao', Sort.asc);
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QAfterSortBy>
+      thenByTipoRefeicaoDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'tipoRefeicao', Sort.desc);
     });
   }
 
@@ -2788,6 +5251,21 @@ extension DespesaCollectionQuerySortThenBy
 extension DespesaCollectionQueryWhereDistinct
     on QueryBuilder<DespesaCollection, DespesaCollection, QDistinct> {
   QueryBuilder<DespesaCollection, DespesaCollection, QDistinct>
+      distinctByChaveNfe({bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'chaveNfe', caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QDistinct>
+      distinctByCnpjFornecedor({bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'cnpjFornecedor',
+          caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QDistinct>
       distinctByData() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'data');
@@ -2831,6 +5309,13 @@ extension DespesaCollectionQueryWhereDistinct
   }
 
   QueryBuilder<DespesaCollection, DespesaCollection, QDistinct>
+      distinctByLatitude() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'latitude');
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QDistinct>
       distinctByLitros() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'litros');
@@ -2845,10 +5330,91 @@ extension DespesaCollectionQueryWhereDistinct
   }
 
   QueryBuilder<DespesaCollection, DespesaCollection, QDistinct>
+      distinctByLongitude() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'longitude');
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QDistinct>
+      distinctByMotivoErroValidacao({bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'motivoErroValidacao',
+          caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QDistinct>
+      distinctByMotivoReprovacao({bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'motivoReprovacao',
+          caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QDistinct>
+      distinctByNumeroNota({bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'numeroNota', caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QDistinct>
+      distinctByOficinaNome({bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'oficinaNome', caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QDistinct>
+      distinctByOrigemLeitura({bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'origemLeitura',
+          caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QDistinct>
+      distinctByPagoPeloMotorista() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'pagoPeloMotorista');
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QDistinct>
+      distinctByPracaNome({bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'pracaNome', caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QDistinct>
+      distinctByPrecisaoGps() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'precisaoGps');
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QDistinct>
+      distinctByStatusAuditoria({bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'statusAuditoria',
+          caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QDistinct>
       distinctByStatusSincronizacao({bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'statusSincronizacao',
           caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QDistinct>
+      distinctByTanqueCheio() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'tanqueCheio');
     });
   }
 
@@ -2864,6 +5430,13 @@ extension DespesaCollectionQueryWhereDistinct
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'tipoCombustivel',
           caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<DespesaCollection, DespesaCollection, QDistinct>
+      distinctByTipoRefeicao({bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'tipoRefeicao', caseSensitive: caseSensitive);
     });
   }
 
@@ -2901,6 +5474,20 @@ extension DespesaCollectionQueryProperty
   QueryBuilder<DespesaCollection, int, QQueryOperations> idProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'id');
+    });
+  }
+
+  QueryBuilder<DespesaCollection, String?, QQueryOperations>
+      chaveNfeProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'chaveNfe');
+    });
+  }
+
+  QueryBuilder<DespesaCollection, String?, QQueryOperations>
+      cnpjFornecedorProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'cnpjFornecedor');
     });
   }
 
@@ -2944,6 +5531,13 @@ extension DespesaCollectionQueryProperty
     });
   }
 
+  QueryBuilder<DespesaCollection, double?, QQueryOperations>
+      latitudeProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'latitude');
+    });
+  }
+
   QueryBuilder<DespesaCollection, double?, QQueryOperations> litrosProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'litros');
@@ -2956,10 +5550,87 @@ extension DespesaCollectionQueryProperty
     });
   }
 
+  QueryBuilder<DespesaCollection, double?, QQueryOperations>
+      longitudeProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'longitude');
+    });
+  }
+
+  QueryBuilder<DespesaCollection, String?, QQueryOperations>
+      motivoErroValidacaoProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'motivoErroValidacao');
+    });
+  }
+
+  QueryBuilder<DespesaCollection, String?, QQueryOperations>
+      motivoReprovacaoProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'motivoReprovacao');
+    });
+  }
+
+  QueryBuilder<DespesaCollection, String?, QQueryOperations>
+      numeroNotaProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'numeroNota');
+    });
+  }
+
+  QueryBuilder<DespesaCollection, String?, QQueryOperations>
+      oficinaNomeProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'oficinaNome');
+    });
+  }
+
+  QueryBuilder<DespesaCollection, String?, QQueryOperations>
+      origemLeituraProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'origemLeitura');
+    });
+  }
+
+  QueryBuilder<DespesaCollection, bool?, QQueryOperations>
+      pagoPeloMotoristaProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'pagoPeloMotorista');
+    });
+  }
+
+  QueryBuilder<DespesaCollection, String?, QQueryOperations>
+      pracaNomeProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'pracaNome');
+    });
+  }
+
+  QueryBuilder<DespesaCollection, double?, QQueryOperations>
+      precisaoGpsProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'precisaoGps');
+    });
+  }
+
+  QueryBuilder<DespesaCollection, String?, QQueryOperations>
+      statusAuditoriaProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'statusAuditoria');
+    });
+  }
+
   QueryBuilder<DespesaCollection, String, QQueryOperations>
       statusSincronizacaoProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'statusSincronizacao');
+    });
+  }
+
+  QueryBuilder<DespesaCollection, bool?, QQueryOperations>
+      tanqueCheioProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'tanqueCheio');
     });
   }
 
@@ -2973,6 +5644,13 @@ extension DespesaCollectionQueryProperty
       tipoCombustivelProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'tipoCombustivel');
+    });
+  }
+
+  QueryBuilder<DespesaCollection, String?, QQueryOperations>
+      tipoRefeicaoProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'tipoRefeicao');
     });
   }
 

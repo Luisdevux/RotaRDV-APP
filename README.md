@@ -1,12 +1,10 @@
 <div align="center">
 
-# 📱 RotaRDV Mobile — Gestão de Despesas e Viagens
+# 📱 RotaRDV Mobile — Diário de Bordo, Viagens & Despesas Offline-First
 
-**Aplicativo mobile Offline-First para controle e prestação de contas de viagens em transportadoras rodoviárias.**
+**Aplicativo mobile Offline-First (Flutter + Isar NoSQL) para motoristas rodoviários registrarem viagens, abastecimentos, despesas reembolsáveis e Diário de Bordo legal (Lei 13.103/2015) mesmo sem sinal de internet.**
 
-Permite que motoristas registrem viagens e despesas detalhadas mesmo em locais sem qualquer sinal de internet, sincronizando tudo automaticamente com a nuvem quando a conexão for restabelecida.
-
-[![Flutter](https://img.shields.io/badge/Flutter-3.11+-02569B?style=for-the-badge&logo=flutter&logoColor=white)](https://flutter.dev)
+[![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?style=for-the-badge&logo=flutter&logoColor=white)](https://flutter.dev)
 [![Dart](https://img.shields.io/badge/Dart-3.11+-0175C2?style=for-the-badge&logo=dart&logoColor=white)](https://dart.dev)
 [![Isar Database](https://img.shields.io/badge/Isar_Database-3.1-4051B5?style=for-the-badge&logo=databricks&logoColor=white)](https://isar.dev)
 [![Android](https://img.shields.io/badge/Android-47A248?style=for-the-badge&logo=android&logoColor=white)](https://developer.android.com)
@@ -14,8 +12,8 @@ Permite que motoristas registrem viagens e despesas detalhadas mesmo em locais s
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](LICENSE)
 
 ![Material Design 3](https://img.shields.io/badge/Material_Design_3-757575?style=flat-square&logo=materialdesign&logoColor=white)
-![GitLab CI](https://img.shields.io/badge/GitLab_CI-FC6D26?style=flat-square&logo=gitlab&logoColor=white)
-![Provider](https://img.shields.io/badge/State-Provider_MVVM-blue?style=flat-square)
+![Provider MVVM](https://img.shields.io/badge/State-Provider_MVVM-blue?style=flat-square)
+![Dio HTTP](https://img.shields.io/badge/HTTP-Dio_5-008080?style=flat-square)
 
 </div>
 
@@ -23,223 +21,124 @@ Permite que motoristas registrem viagens e despesas detalhadas mesmo em locais s
 
 ## 📋 Sumário
 
-- [💡 Sobre o Projeto](#-sobre-o-projeto)
-- [✨ Principais Funcionalidades](#-principais-funcionalidades)
-- [🏛️ Arquitetura Offline-First & Sincronização](#️-arquitetura-offline-first--sincronização)
-- [🛠️ Tecnologias & Bibliotecas](#️-tecnologias--bibliotecas)
-- [📁 Estrutura de Pastas](#-estrutura-de-pastas)
-- [🚀 Instalação & Configuração](#-instalação--configuração)
-- [▶️ Executando o Aplicativo](#️-executando-o-aplicativo)
-- [🧪 Testes & Análise Estática](#-testes--análise-estática)
-- [🔄 CI/CD](#-cicd)
-- [🔗 Projetos Relacionados](#-projetos-relacionados)
-- [📄 Licença](#-licença)
+- [Sobre o Projeto](#-sobre-o-projeto)
+- [Principais Funcionalidades](#-principais-funcionalidades)
+- [Arquitetura Offline-First & Sincronização](#-arquitetura-offline-first--sincronização)
+- [Tecnologias & Bibliotecas](#-tecnologias--bibliotecas)
+- [Estrutura de Pastas](#-estrutura-de-pastas)
+- [Instalação & Execução](#-instalação--execução)
+- [Testes & Análise Estática](#-testes--análise-estática)
+- [Ecossistema RotaRDV](#-ecossistema-rotardv)
 
 ---
 
 ## 💡 Sobre o Projeto
 
-O **RotaRDV Mobile** foi projetado especificamente para o cenário de transporte de cargas no Brasil, onde motoristas frequentemente trafegam por rodovias e regiões remotas com sinal de dados instável ou ausente.
-
-Construído com base no paradigma **Offline-First**, o aplicativo trata o banco de dados local do dispositivo (**Isar NoSQL**) como a **fonte da verdade primária**. O usuário tem resposta instantânea (latência zero) para qualquer operação, enquanto um motor inteligente em segundo plano gerencia a comunicação e sincronização bidirecional com a [API RESTful RotaRDV](https://gitlab.fslab.dev/tcc-registro-de-despesas-luis/tcc-despesas-api).
+O **RotaRDV Mobile** foi projetado para a realidade das rodovias brasileiras, onde motoristas passam horas sem conectividade. Sob o paradigma **Offline-First**, o banco local **Isar NoSQL** (isolado por usuário) atua como fonte primária de verdade, garantindo resposta imediata na estrada enquanto o motor de sincronização (`SyncService`) reconcilia tudo em segundo plano com a API RotaRDV.
 
 ---
 
 ## ✨ Principais Funcionalidades
 
-- 🔐 **Autenticação Dupla:** Suporte a Login tradicional (E-mail/Senha) e **Google Sign-In (OAuth2)**.
-- ⚡ **Sessão Persistente & Auto-Renew:** Usuário permanece conectado no dispositivo. O cliente HTTP renova o token JWT silenciosamente via `/refresh` sem interromper a navegação.
-- 📴 **Operação 100% Offline:** Cadastro, visualização e manipulação de viagens e despesas funcionam sem internet.
-- 🔄 **Motor de Sincronização Bidirecional:**
-  - **Push:** Envia alterações locais pendentes (`criado`, `editado`, `deletado`) para a nuvem.
-  - **Pull Incremental:** Baixa novos registros criados em outros dispositivos usando timestamp UTC (`updatedAfter`).
-- 🌐 **Barra de Conectividade em Tempo Real:** Componente visual (`NetworkStatusBar`) que alerta instantaneamente sobre o estado da conexão (Online / Offline).
-- 🛡️ **Proteção contra Perda de Dados:** O app impede o logout caso existam dados locais não sincronizados sem conexão com a internet.
-- 🎨 **Design System Moderno:** Interface escura temática com alto contraste, fontes Google Lexend e micro-interações fluidas.
+- 🔐 **Autenticação Dupla & Sessão Resiliente:** Login local (E-mail/Senha) e **Google Sign-In**, com renovação automática de JWT via `DioClient` (interceptor de refresh token).
+- 🚛 **Gestão de Viagens Completa:**
+  - Seleção de veículo dentro do pool autorizado pela transportadora (quando habilitado em `Empresa.configuracoes`).
+  - Seletor de **Rotas Oficiais com Metas (`RotaMetaCollection`)** sincronizadas offline, suporte a UP/Usina intermediária, regime de carga (`C/C`, `V/C`, `V/V`, `CITY`, `OUTRO`), rotas intra-cidade válidas e adiantamento opcional.
+  - Card **Meta × Real** em tempo real nos detalhes e no encerramento da viagem (média real, índice %, saldo em litros e economia estimada, isolando Arla 32).
+  - Card **Acerto / Reembolso da Viagem** exibindo saldo a receber ou troco a devolver com base em adiantamento e despesas pagas do próprio bolso (ignorando despesas da empresa e reprovadas).
+- ⛽ **Lançamento Inteligente de Despesas (QR Code + OCR On-Device + GPS):**
+  - **Leitor Offline de QR Code & DANFE (`mobile_scanner` + `CupomFiscalParser`):** decodifica NFC-e v1/v2, SAT CF-e e código de barras 44 dígitos (validação Módulo 11) sem precisar de internet, preenchendo automaticamente chave NF-e, nº da nota, CNPJ, data e valor.
+  - **OCR On-Device (`google_mlkit_text_recognition`):** extrai automaticamente estabelecimento, valor total, litros, preço/litro, combustível, data, nº da nota e categoria diretamente da foto do comprovante fiscal (100% offline).
+  - Abastecimento com preço unitário em **4 casas decimais**, recálculo bidirecional (`R$/L ↔ Total`), nº da nota/cupom fiscal, tanque cheio, carimbo GPS passivo da despesa, validação de capacidade do tanque/Arla e obrigatoriedade configurável por transportadora (`exigir_numero_nota_abastecimento` e `exigir_comprovante_abastecimento`).
+  - Marcação *"Paguei com meu dinheiro (solicitar reembolso)"*, data/hora editável, tipo de refeição e badges de auditoria (`Pendente`, `Aprovada`, `Reprovada` com motivo).
+  - **Rascunho à prova de perda pela câmera Android (`NovaDespesaDraftManager`):** salva e restaura todos os campos preenchidos (inclusive chave NF-e e origem QR/OCR) caso o Android encerre a Activity durante a captura do comprovante.
+- 🛰️ **Geolocalização em Segundo Plano para Auditoria de Rotas (`BackgroundLocationService`):**
+  - Rastreamento ativo **exclusivamente durante viagens em andamento** via Android Foreground Service e iOS Background Location (`geolocator`), respeitando todos os parâmetros da empresa (`Empresa.configuracoes.rastreamento`: ativo, intervalo, distância mínima e precisão máxima).
+  - Filtragem anti-ruído, armazenamento offline-first em `PontoGpsCollection`, banner de status em tempo real na viagem e encerramento automático ao finalizar a rota ou sair da conta.
+- 📋 **Diário de Bordo / RDV Legal (Lei 13.103/2015):**
+  - Apontamento diário offline de trabalho, folga (com cidade), atestado, férias ou manutenção: início de jornada, refeição (com alerta CLT parametrizado), pernoite, **eventos diários**, **tempo de espera (Art. 235-C)** e **ocorrências/fiscalização**.
+  - **Assinatura digital manuscrita (`SignaturePadWidget`)** com exportação PNG em escala exata, confirmação de termo de veracidade e selo criptográfico **SHA-256** com trava anti-rasura no ciclo fechado.
+- 🛡️ **Barreira Anti-Perda de Dados no Logout:** Impede logout silencioso quando há viagens, despesas, fotos ou apontamentos do Diário de Bordo pendentes de envio (`PerfilPendenciasModal`).
 
 ---
 
 ## 🏛️ Arquitetura Offline-First & Sincronização
 
-### Diagrama Arquitetural de Dados
-
-```mermaid
-graph TD
-    subgraph Mobile ["📱 Dispositivo Mobile (Flutter)"]
-        UI["🖥️ Interface (Views / Widgets)"]
-        VM["🧠 ViewModels (Provider / State)"]
-        Isar[("💾 Isar DB (Local NoSQL - Fonte Primária)")]
-        Sync["🔄 SyncService (Push / Pull)"]
-        Client["🌐 ApiClient (Interceptor & Token Auto-Refresh)"]
-        
-        UI <--> VM
-        VM <--> Isar
-        Sync <--> Isar
-        Sync --> Client
-    end
-
-    subgraph Backend ["☁️ Nuvem & Backend"]
-        API["⚙️ Node.js / Express API"]
-        Mongo[("🍃 MongoDB")]
-        Storage["📦 Storage de Imagens"]
-        
-        Client <-->|HTTPS / JWT| API
-        API <--> Mongo
-        API <--> Storage
-    end
-
-    style Isar fill:#4051B5,color:#fff
-    style Client fill:#02569B,color:#fff
-    style Sync fill:#FF851A,color:#fff
-```
-
-### Ciclo de Vida da Sincronização
-
-1. **Criação Local:** Ao registrar uma viagem ou despesa, é gerado um `UUID v4` e o registro é gravado no Isar com status `statusSincronizacao = 'criado'`.
-2. **Push:** Ao detectar conexão, o `SyncService` coleta todos os registros com status `criado`, `editado` ou `deletado` e dispara `POST /sync/push`. Em caso de sucesso, atualiza o status local para `sincronizado`.
-3. **Pull Incremental:** Ao abrir ou atualizar a Home, o app faz `GET /sync/pull?updatedAfter=...` trazendo apenas dados modificados desde a última sincronização com sucesso.
+1. **Banco Isar Isolado por Motorista (`LocalDatabase.openForUser`):** 5 coleções locais:
+   - `ViagemCollection`
+   - `DespesaCollection`
+   - `RotaMetaCollection`
+   - `JornadaDiariaCollection`
+   - `PontoGpsCollection`
+2. **Two-Phase Sync com Fatiamento Adaptativo (HTTP 413) & Pull Paginado (`SyncService` + `SyncBatchHelper`):**
+   - **Push em Lotes (`<= 90 KiB`):** Envia `viagens → despesas → jornadas → pontos_gps` em ordem topológica estrita. Caso o servidor responda **HTTP 413 Payload Too Large** (> 100 KiB), o lote é fatiado recursivamente ao meio com commit atômico por lote no Isar. Em seguida, sobe fotos de comprovantes via `POST /despesas/:id/foto`.
+   - **Pull Delta Paginado por Cursor:** Consome `GET /sync/pull?limit=100&cursor=...` em loop seguro até `has_more == false`, reconciliando exclusões e gravando `server_time` autoritativo somente após a última página.
+   - **Auto-Sync por Conectividade:** Listener reativo via `connectivity_plus` dispara sincronização automática assim que o sinal de rede retorna.
 
 ---
 
 ## 🛠️ Tecnologias & Bibliotecas
 
-| Categoria | Tecnologia | Finalidade |
-| :--- | :--- | :--- |
-| **Linguagem & SDK** | Dart 3.11+ / Flutter 3.11+ | Desenvolvimento multiplataforma |
-| **Banco Local** | [Isar Database](https://pub.dev/packages/isar) 3.1 | Banco NoSQL local de alta performance |
-| **Gerenciamento de Estado** | [Provider](https://pub.dev/packages/provider) 6.1 | Padrão MVVM reativo e desacoplado |
-| **Rede & HTTP** | [http](https://pub.dev/packages/http) | Cliente HTTP integrado ao `ApiClient` central |
-| **Autenticação** | Firebase Auth & Google Sign-In | Autenticação federada com Google |
-| **Conectividade** | [connectivity_plus](https://pub.dev/packages/connectivity_plus) | Monitoramento de estado de rede em tempo real |
-| **Armazenamento Seguro** | [shared_preferences](https://pub.dev/packages/shared_preferences) | Persistência de tokens JWT e metadados |
-| **Configurações** | [flutter_dotenv](https://pub.dev/packages/flutter_dotenv) | Carregamento de variáveis de ambiente `.env` |
-| **Tipografia & Estilo** | [google_fonts](https://pub.dev/packages/google_fonts) (Lexend) | Design system refinado com Material 3 |
-| **Identificadores** | [uuid](https://pub.dev/packages/uuid) | Geração de UUIDs compatíveis com MongoDB |
+| Categoria | Bibliotecas |
+| :--- | :--- |
+| **Core** | Flutter 3.x, Dart 3.11+, Provider (MVVM) |
+| **Persistência Local** | `isar` + `isar_flutter_libs` + `isar_generator`, `shared_preferences`, `path_provider` |
+| **Rede & Auth** | `dio` (`DioClient` com auto-refresh JWT), `firebase_core`, `firebase_auth`, `google_sign_in`, `connectivity_plus`, `app_links` |
+| **Mídia, OCR, QR & GPS** | `image_picker`, `mobile_scanner` (QR/DANFE), `google_mlkit_text_recognition` (OCR offline), `geolocator` (Foreground/Background GPS), `google_fonts`, `lucide_icons_flutter`, `intl`, `mask_text_input_formatter`, `uuid` |
 
 ---
 
 ## 📁 Estrutura de Pastas
 
-O projeto adota uma variação limpa de **Feature-First + Clean Architecture**, espelhando o padrão arquitetural do projeto base **`fipe50`**:
-
-```
-lib/
-├── 🚀 main.dart                            # Ponto de entrada, inicialização do Isar e injeção global
-├── 🗺️ routes.dart                          # Definição e mapeamento centralizado de rotas
-│
-├── 🧱 core/                               # Núcleo compartilhado da aplicação
-│   ├── constants/
-│   │   └── api_constants.dart             # URLs e endpoints base da API
-│   ├── database/
-│   │   └── local_database.dart            # Inicialização e instância singleton do Isar
-│   ├── network/
-│   │   └── api_client.dart                # Cliente HTTP com Interceptor e Auto-Refresh de Token
-│   ├── theme/
-│   │   └── app_theme.dart                 # Tokens de cores (AppColors) e ThemeData (AppTheme)
-│   └── widgets/
-│       ├── custom_bottom_nav_bar.dart     # Barra de navegação inferior customizada
-│       ├── custom_refresh_indicator.dart  # Indicador de pull-to-refresh estilizado
-│       └── network_status_bar.dart        # Barra reativa de conectividade online/offline
-│
-├── 📦 models/                             # Modelos e Schemas do Banco Local Isar
-│   ├── viagem_collection.dart             # Model de Viagem com anotações @collection
-│   ├── viagem_collection.g.dart           # Código gerado pelo build_runner para Viagem
-│   ├── despesa_collection.dart            # Model de Despesa com anotações @collection
-│   └── despesa_collection.g.dart          # Código gerado pelo build_runner para Despesa
-│
-├── 🧩 features/                           # Módulos de funcionalidades de negócio
-│   ├── auth/                              # Autenticação e Gestão de Usuário
-│   │   ├── auth_viewmodel.dart            # ViewModel de login, tokens e estado da sessão
-│   │   └── presentation/pages/
-│   │       └── login_page.dart            # Tela de login (Local + Google Sign-In)
-│   ├── home/                              # Painel Principal / Dashboard
-│   │   ├── home_viewmodel.dart            # ViewModel da Home (carregamento Isar + sync)
-│   │   └── home_page.dart                 # Tela principal com listagem de viagens
-│   └── sync/                              # Módulo de Sincronização
-│       └── sync_service.dart              # Regras de push/pull e resolução de conflitos
-│
-├── 🌐 services/                           # Serviços de integração externa
-│   └── auth_service.dart                  # Chamadas diretas aos endpoints de autenticação
-│
-└── 📚 docs/                               # Documentações técnicas de arquitetura
-    └── arquitetura_imagens_offline_first.md
+```text
+tcc-despesas-mobile/
+├── lib/
+│   ├── main.dart
+│   ├── routes.dart
+│   ├── core/
+│   │   ├── database/local_database.dart        # Instância Isar isolada por usuário
+│   │   ├── network/dio_client.dart             # HTTP client com Bearer JWT + auto-refresh
+│   │   ├── theme/                              # Material 3 Dark/Light + AppColorsExtension
+│   │   ├── utils/                              # OdometerValidator, StringUtils, formatadores
+│   │   └── widgets/                            # NetworkStatusBar, CustomBottomNavBar, Inputs, Cards
+│   ├── models/                                 # Coleções Isar (*.dart + *.g.dart)
+│   │   ├── viagem_collection.dart
+│   │   ├── despesa_collection.dart
+│   │   ├── rota_meta_collection.dart
+│   │   └── jornada_diaria_collection.dart
+│   ├── services/                               # AuthService, SyncService, StorageCleanerService, DeepLinkService
+│   └── features/
+│       ├── auth/                               # Login, Google Sign-In, Recuperação, AuthViewModel
+│       ├── home/                               # Dashboard do motorista + HomeViewModel
+│       ├── main_navigation/                    # Shell 5 abas (Início, Viagem, Histórico, Diário RDV, Perfil)
+│       ├── viagem/                             # NovaViagem, EncerrarViagem, Detalhes, ViagemMetaPerformanceCard, ViagemAcertoCard
+│       ├── despesas/                           # NovaDespesa, DespesasViagem, DraftManager, FormValidator, ComprovanteViewerModal
+│       ├── rdv/                                # DiarioBordoPage, JornadaHelper, SignaturePadWidget
+│       └── perfil/                             # Perfil, troca de tema, foto offline, PerfilPendenciasModal
+└── test/                                       # Testes unitários e de widgets por feature
+    ├── core/
+    └── features/
+        ├── despesas/
+        ├── rdv/
+        └── viagem/
 ```
 
 ---
 
-## 🚀 Instalação & Configuração
-
-### Pré-requisitos
-
-- **Flutter SDK:** `>= 3.11.0`
-- **Dart SDK:** `>= 3.11.0`
-- **Android Studio** ou **VS Code** com extensões Flutter/Dart instaladas
-
-### 1. Clonar o Repositório
+## 🚀 Instalação & Execução
 
 ```bash
-git clone https://gitlab.fslab.dev/tcc-registro-de-despesas-luis/tcc-despesas-mobile.git
-cd tcc-despesas-mobile
-```
-
-### 2. Instalar Dependências
-
-```bash
+# 1. Instalar dependências
 flutter pub get
-```
 
-### 3. Configurar Variáveis de Ambiente (`.env`)
+# 2. Gerar código do banco Isar (quando alterar models)
+dart run build_runner build --delete-conflicting-outputs
 
-Crie o arquivo `.env` na raiz do projeto (ou copie a partir de `.env.example`):
+# 3. Configurar arquivo .env na raiz (baseado em .env.example)
+# API_URL=http://10.0.2.2:5040
 
-```bash
-cp .env.example .env
-```
-
-Edite o `.env` com suas credenciais:
-
-```env
-GOOGLE_CLIENT_ID=seu_client_id_google_oauth_aqui
-```
-
-> **Nota sobre a URL da API:** Para ajustar o endpoint da API, altere o arquivo `lib/core/constants/api_constants.dart`.
-
-### 4. Gerar Código do Banco Local (Isar Generators)
-
-Sempre que modificar ou recriar os modelos em `lib/models/`, execute:
-
-```bash
-flutter pub run build_runner build --delete-conflicting-outputs
-```
-
----
-
-## ▶️ Executando o Aplicativo
-
-### Android
-
-```bash
-# Listar emuladores ou aparelhos físicos conectados
-flutter devices
-
-# Executar em modo Debug
+# 4. Executar em dispositivo/emulador
 flutter run
-
-# Gerar APK de Release
-flutter build apk --release
-
-# Gerar App Bundle (.aab) para Google Play
-flutter build appbundle --release
-```
-
-### iOS *(requer macOS com Xcode)*
-
-```bash
-# Executar no simulador
-flutter run -d iPhone
-
-# Gerar IPA de Release
-flutter build ipa --release
 ```
 
 ---
@@ -247,46 +146,22 @@ flutter build ipa --release
 ## 🧪 Testes & Análise Estática
 
 ```bash
-# Executar análise estática de código (Linter)
-flutter analyze
+# Análise estática
+flutter analyze --no-pub
 
-# Executar suíte de testes unitários
-flutter test
-
-# Executar com relatório de cobertura
-flutter test --coverage
+# Suíte de testes unitários e de widgets
+flutter test --no-pub
 ```
 
 ---
 
-## 🔄 CI/CD
+## 🔗 Ecossistema RotaRDV
 
-O repositório possui integração contínua configurada via **GitLab CI** (`.gitlab-ci.yml`), executando análises automáticas de segurança a cada push e Merge Request:
-
-- **SAST:** Análise estática de vulnerabilidades e boas práticas no código-fonte.
-- **Secret Detection:** Varredura preventiva para impedir vazamento de chaves ou credenciais privadas.
-
----
-
-## 🔗 Projetos Relacionados
-
-| Projeto | Descrição | Repositório |
-| :--- | :--- | :--- |
-| 🧾 **RotaRDV API** | API RESTful (Node.js + Express + MongoDB + JWT) | [GitLab API](https://gitlab.fslab.dev/tcc-registro-de-despesas-luis/tcc-despesas-api) |
-| 📱 **RotaRDV Mobile** | App Mobile Offline-First (Flutter + Isar) | *Este Repositório* |
+- **API RESTful:** `tcc-despesas-api`
+- **Painel Web Administrativo:** `tcc-despesas-painel`
 
 ---
 
 ## 📄 Licença
 
-Este projeto está licenciado sob os termos da **MIT License**. Veja o arquivo [LICENSE](LICENSE) para mais detalhes.
-
----
-
-<div align="center">
-
-Desenvolvido por **Luis Felipe Lopes** como Trabalho de Conclusão de Curso (TCC).
-
-![Flutter](https://img.shields.io/badge/Feito_com-Flutter-02569B?style=for-the-badge&logo=flutter&logoColor=white)
-
-</div>
+MIT — desenvolvido por **Luis Felipe Lopes**.

@@ -44,6 +44,24 @@ class ViagemRotaCard extends StatelessWidget {
         ? 'Em andamento'
         : (isConcluida ? 'Concluída' : 'Cancelada');
 
+    final String? veiculoModeloExibido = (viagem.veiculoModelo != null && viagem.veiculoModelo!.isNotEmpty)
+        ? viagem.veiculoModelo
+        : veiculo?['modelo']?.toString();
+    final String? veiculoPlacaExibida = (viagem.veiculoPlaca != null && viagem.veiculoPlaca!.isNotEmpty)
+        ? viagem.veiculoPlaca
+        : veiculo?['placa']?.toString();
+    final String? veiculoFrotaExibida = (viagem.veiculoNumeroFrota != null && viagem.veiculoNumeroFrota!.isNotEmpty)
+        ? viagem.veiculoNumeroFrota
+        : veiculo?['numero_frota']?.toString();
+    final bool temInfoVeiculo = veiculoModeloExibido != null || veiculoPlacaExibida != null;
+
+    final String origemDisplay = (viagem.origemLocalNome != null && viagem.origemLocalNome!.isNotEmpty)
+        ? '${viagem.origemCidade}, ${viagem.origemEstado} • ${viagem.origemLocalNome}'
+        : '${viagem.origemCidade}, ${viagem.origemEstado}';
+    final String destinoDisplay = (viagem.destinoLocalNome != null && viagem.destinoLocalNome!.isNotEmpty)
+        ? '${viagem.destinoCidade}, ${viagem.destinoEstado} • ${viagem.destinoLocalNome}'
+        : '${viagem.destinoCidade}, ${viagem.destinoEstado}';
+
     return AppCard(
       backgroundColor: colors.cardBackground,
       borderColor: colors.borderSubtle,
@@ -165,7 +183,7 @@ class ViagemRotaCard extends StatelessWidget {
                           ),
                         ),
                         Text(
-                          '${viagem.origemCidade}, ${viagem.origemEstado}',
+                          origemDisplay,
                           style: GoogleFonts.lexend(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
@@ -174,6 +192,27 @@ class ViagemRotaCard extends StatelessWidget {
                         ),
                       ],
                     ),
+                    if (viagem.pontoIntermediarioNome != null && viagem.pontoIntermediarioNome!.isNotEmpty) ...[
+                      const SizedBox(height: AppSpacing.xs),
+                      Row(
+                        children: [
+                          Icon(LucideIcons.factory, size: 12, color: colors.primary),
+                          const SizedBox(width: 4),
+                          Expanded(
+                            child: Text(
+                              'UP/Usina: ${viagem.pontoIntermediarioNome}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: GoogleFonts.lexend(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w500,
+                                color: colors.textSecondary,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                     const SizedBox(height: AppSpacing.md),
 
                     Column(
@@ -188,7 +227,7 @@ class ViagemRotaCard extends StatelessWidget {
                           ),
                         ),
                         Text(
-                          '${viagem.destinoCidade}, ${viagem.destinoEstado}',
+                          destinoDisplay,
                           style: GoogleFonts.lexend(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
@@ -203,7 +242,50 @@ class ViagemRotaCard extends StatelessWidget {
             ],
           ),
 
-          if (veiculo != null) ...[
+          if ((viagem.regimeCarga != null && viagem.regimeCarga!.isNotEmpty) ||
+              viagem.capacidadeUtilizada != null) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                if (viagem.regimeCarga != null && viagem.regimeCarga!.isNotEmpty)
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: colors.primary.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: Text(
+                      'Regime: ${viagem.regimeCarga}',
+                      style: GoogleFonts.lexend(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: colors.primary,
+                      ),
+                    ),
+                  ),
+                if (viagem.capacidadeUtilizada != null)
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: colors.surfaceOverlay,
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: Text(
+                      'Carga: ${NumberFormat('#,##0.##', 'pt_BR').format(viagem.capacidadeUtilizada)} ${viagem.unidadeCarga ?? 'L'}',
+                      style: GoogleFonts.lexend(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: colors.textSecondary,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ],
+
+          if (temInfoVeiculo) ...[
             const SizedBox(height: AppSpacing.md),
             Divider(color: colors.borderSubtle, height: 1),
             const SizedBox(height: AppSpacing.sm),
@@ -213,9 +295,13 @@ class ViagemRotaCard extends StatelessWidget {
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
-                    viagem.dataFim != null
-                        ? '${veiculo!['modelo'] ?? 'Caminhão'}'
-                        : '${veiculo!['modelo'] ?? 'Caminhão'} • Placa ${veiculo!['placa'] ?? 'N/A'}',
+                    [
+                      if (veiculoFrotaExibida != null && veiculoFrotaExibida.isNotEmpty)
+                        'Frota $veiculoFrotaExibida',
+                      veiculoModeloExibido ?? 'Caminhão',
+                      if (veiculoPlacaExibida != null && veiculoPlacaExibida.isNotEmpty)
+                        'Placa $veiculoPlacaExibida',
+                    ].join(' • '),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: GoogleFonts.lexend(

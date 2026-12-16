@@ -31,7 +31,7 @@ abstract class NovaDespesaFieldHelper {
   static String obterHintLocal(CategoriaDespesa? categoria) {
     switch (categoria) {
       case CategoriaDespesa.abastecimento:
-        return 'Ex: Posto Ipiranga Rodo, Shell, Graal...';
+        return 'Ex: Auto Posto Rodoviário, Posto KM 12...';
       case CategoriaDespesa.alimentacao:
         return 'Ex: Restaurante do Gaúcho, Churrascaria...';
       case CategoriaDespesa.manutencao:
