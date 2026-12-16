@@ -28,6 +28,11 @@ android {
         versionName = flutter.versionName
     }
 
+    androidResources {
+        // Permite empacotar o arquivo `.env` usado pelo flutter_dotenv (o padrão do AAPT2 ignora dotfiles `.*`).
+        ignoreAssetsPattern = "!.svn:!.git:!.ds_store:!*.scc:!CVS:!thumbs.db:!picasa.ini:!*~"
+    }
+
     buildTypes {
         release {
             // TODO: Add your own signing config for the release build.
