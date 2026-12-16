@@ -33,9 +33,9 @@ class DeepLinkService {
     );
   }
 
-  // Trata a rota e ação solicitada pelo Deep Link
+  // Trata a rota e ação solicitada pelo Deep Link (sem expor tokens de query string nos logs)
   static void _handleUri(Uri uri, GlobalKey<NavigatorState> navigatorKey) {
-    debugPrint('[DeepLink] Link recebido: $uri');
+    debugPrint('[DeepLink] Link recebido: ${uri.scheme}://${uri.host}${uri.path}');
 
     // Processa exclusivamente o esquema nativo do aplicativo
     if (uri.scheme == 'rotardv') {

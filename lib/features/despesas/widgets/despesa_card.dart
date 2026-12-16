@@ -13,6 +13,7 @@ import '../despesa_viewmodel.dart';
 // metadados de categoria, valor, data, posto e status de sincronização.
 class DespesaCard extends StatelessWidget {
   static final _currencyFormat = NumberFormat.currency(locale: 'pt_BR', symbol: r'R$');
+  static final _currency4Format = NumberFormat.currency(locale: 'pt_BR', symbol: r'R$', decimalDigits: 4);
   static final _dateFormat = DateFormat('dd/MM/yyyy • HH:mm', 'pt_BR');
   static final _litrosFormat = NumberFormat('#,##0.#', 'pt_BR');
   static final _kmFormat = NumberFormat('#,###', 'pt_BR');
@@ -31,6 +32,14 @@ class DespesaCard extends StatelessWidget {
       return _currencyFormat.format(val);
     } catch (_) {
       return 'R\$ ${val.toStringAsFixed(2)}';
+    }
+  }
+
+  String _formatValorLitro(double val) {
+    try {
+      return _currency4Format.format(val);
+    } catch (_) {
+      return 'R\$ ${val.toStringAsFixed(4)}';
     }
   }
 
@@ -176,10 +185,19 @@ class DespesaCard extends StatelessWidget {
                         ),
                       if (despesa.valorLitro != null && despesa.valorLitro! > 0)
                         Text(
-                          '(${_formatCurrency(despesa.valorLitro!)}/L)',
+                          '(${_formatValorLitro(despesa.valorLitro!)}/L)',
                           style: GoogleFonts.lexend(
                             fontSize: 12,
                             color: colors.textHint,
+                          ),
+                        ),
+                      if (despesa.numeroNota != null && despesa.numeroNota!.isNotEmpty)
+                        Text(
+                          'NF ${despesa.numeroNota}',
+                          style: GoogleFonts.lexend(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                            color: colors.textMuted,
                           ),
                         ),
                       if (despesa.kmAtual != null && despesa.kmAtual! > 0)
@@ -234,6 +252,46 @@ class DespesaCard extends StatelessWidget {
                                   ),
                                 ),
                               ],
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                        ],
+                        if (despesa.pagoPeloMotorista == true) ...[
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: colors.warning.withValues(alpha: 0.14),
+                              borderRadius: AppRadius.xsRadius,
+                            ),
+                            child: Text(
+                              'Reembolso',
+                              style: GoogleFonts.lexend(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w600,
+                                color: colors.warning,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                        ],
+                        if (despesa.statusAuditoria == 'aprovada' || despesa.statusAuditoria == 'reprovada') ...[
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: (despesa.statusAuditoria == 'aprovada' ? colors.success : colors.error)
+                                  .withValues(alpha: 0.12),
+                              borderRadius: AppRadius.xsRadius,
+                            ),
+                            child: Text(
+                              despesa.statusAuditoria == 'aprovada' ? 'Aprovada' : 'Reprovada',
+                              style: GoogleFonts.lexend(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w600,
+                                color: despesa.statusAuditoria == 'aprovada' ? colors.success : colors.error,
+                              ),
                             ),
                           ),
                           const SizedBox(width: 6),

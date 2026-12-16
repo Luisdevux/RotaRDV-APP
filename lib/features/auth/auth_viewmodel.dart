@@ -8,6 +8,7 @@ import '../../services/auth_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 import '../../core/network/dio_client.dart';
+import '../../services/background_location_service.dart';
 import '../../services/sync_service.dart';
 import '../../core/database/local_database.dart';
 
@@ -20,6 +21,8 @@ class AuthViewModel extends ChangeNotifier {
   bool isLoadingReset = false;
   String? errorMessage;
   Map<String, dynamic>? currentUser;
+  List<Map<String, dynamic>> _availableVehicles = [];
+  Map<String, dynamic> _companyConfig = {};
 
   Future<bool> login(String email, String senha) async {
     isLoadingLocal = true;
@@ -44,6 +47,9 @@ class AuthViewModel extends ChangeNotifier {
         // Se for um usuário DIFERENTE do anterior:
         if (lastUserId != null && lastUserId.isNotEmpty && currentUserId.isNotEmpty && lastUserId != currentUserId) {
           debugPrint('[AuthViewModel] Novo usuário detectado ($lastUserId -> $currentUserId)');
+          await prefs.remove('fechamentosRdv');
+          await prefs.remove('availableVehicles');
+          await prefs.remove('companyConfig');
           try {
             final hasPending = await SyncService().hasPendingSync();
             if (!hasPending) {
@@ -119,6 +125,9 @@ class AuthViewModel extends ChangeNotifier {
         // Se for um usuário DIFERENTE do anterior:
         if (lastUserId != null && lastUserId.isNotEmpty && currentUserId.isNotEmpty && lastUserId != currentUserId) {
           debugPrint('[AuthViewModel] Novo usuário Google detectado ($lastUserId -> $currentUserId)');
+          await prefs.remove('fechamentosRdv');
+          await prefs.remove('availableVehicles');
+          await prefs.remove('companyConfig');
           try {
             final hasPending = await SyncService().hasPendingSync();
             if (!hasPending) {
@@ -186,6 +195,92 @@ class AuthViewModel extends ChangeNotifier {
     return null;
   }
 
+  List<Map<String, dynamic>> get availableVehicles {
+    if (_availableVehicles.isNotEmpty) {
+      return List<Map<String, dynamic>>.unmodifiable(_availableVehicles);
+    }
+    final current = currentVehicle;
+    return current != null ? [current] : const [];
+  }
+
+  Map<String, dynamic> get companyConfig => _companyConfig;
+
+  bool get permitirTrocarVeiculo {
+    final comb = _companyConfig['combustivel'];
+    if (comb is Map && comb['permitir_motorista_trocar_veiculo'] is bool) {
+      return comb['permitir_motorista_trocar_veiculo'] as bool;
+    }
+    return true;
+  }
+
+  bool get exigirNumeroNotaAbastecimento {
+    final comb = _companyConfig['combustivel'];
+    if (comb is Map && comb['exigir_numero_nota_abastecimento'] is bool) {
+      return comb['exigir_numero_nota_abastecimento'] as bool;
+    }
+    return false;
+  }
+
+  bool get exigirComprovanteFoto {
+    final comb = _companyConfig['combustivel'];
+    if (comb is Map) {
+      if (comb['exigir_comprovante_abastecimento'] is bool) {
+        return comb['exigir_comprovante_abastecimento'] as bool;
+      }
+      if (comb['exigir_comprovante_foto'] is bool) {
+        return comb['exigir_comprovante_foto'] as bool;
+      }
+    }
+    return false;
+  }
+
+  Map<String, dynamic>? findVehicleById(String? vehicleId) {
+    if (vehicleId != null && vehicleId.isNotEmpty) {
+      for (final v in _availableVehicles) {
+        final vid = (v['_id'] ?? v['id'])?.toString();
+        if (vid == vehicleId) return v;
+      }
+      final current = currentVehicle;
+      if (current != null && (current['_id'] ?? current['id'])?.toString() == vehicleId) {
+        return current;
+      }
+    }
+    return currentVehicle;
+  }
+
+  void _loadCachedCompanyAndVehicles(SharedPreferences prefs) {
+    final vehiclesStr = prefs.getString('availableVehicles');
+    if (vehiclesStr != null && vehiclesStr.isNotEmpty) {
+      try {
+        final decoded = jsonDecode(vehiclesStr);
+        if (decoded is List) {
+          _availableVehicles = decoded
+              .whereType<Map>()
+              .map((m) => Map<String, dynamic>.from(m))
+              .toList();
+        }
+      } catch (e) {
+        debugPrint('[AuthViewModel] Erro ao decodificar availableVehicles: $e');
+      }
+    } else {
+      _availableVehicles = [];
+    }
+
+    final configStr = prefs.getString('companyConfig');
+    if (configStr != null && configStr.isNotEmpty) {
+      try {
+        final decoded = jsonDecode(configStr);
+        if (decoded is Map) {
+          _companyConfig = Map<String, dynamic>.from(decoded);
+        }
+      } catch (e) {
+        debugPrint('[AuthViewModel] Erro ao decodificar companyConfig: $e');
+      }
+    } else {
+      _companyConfig = {};
+    }
+  }
+
   // Variáveis de controle para evitar múltiplas requisições simultâneas de perfil
   bool _isFetchingProfile = false;
   DateTime? _lastFetchProfileTime;
@@ -202,6 +297,7 @@ class AuthViewModel extends ChangeNotifier {
       if (vehicleStr != null && currentUser != null) {
         currentUser!['veiculo_id'] = jsonDecode(vehicleStr);
       }
+      _loadCachedCompanyAndVehicles(prefs);
       if (notify) {
         notifyListeners();
       }
@@ -333,8 +429,15 @@ class AuthViewModel extends ChangeNotifier {
   }
 
   Future<void> logout({bool clearDatabase = false}) async {
+    await BackgroundLocationService().stopTracking();
     await _authService.signOut(clearDatabase: clearDatabase);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove('availableVehicles');
+    await prefs.remove('companyConfig');
+    await prefs.remove('fechamentosRdv');
     currentUser = null;
+    _availableVehicles = [];
+    _companyConfig = {};
     notifyListeners();
   }
 
@@ -355,6 +458,7 @@ class AuthViewModel extends ChangeNotifier {
           if (vehicleStr != null) {
             currentUser!['veiculo_id'] = jsonDecode(vehicleStr);
           }
+          _loadCachedCompanyAndVehicles(prefs);
 
           final uid = (currentUser!['_id'] ?? currentUser!['id'])?.toString();
           if (uid != null && uid.isNotEmpty) {

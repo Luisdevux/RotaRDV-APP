@@ -6,15 +6,18 @@ import '../../core/theme/app_theme.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/network_status_bar.dart';
 import '../../models/viagem_collection.dart';
+import '../../services/background_location_service.dart';
+import '../auth/auth_viewmodel.dart';
 import '../despesas/despesa_viewmodel.dart';
 import '../despesas/despesas_viagem_page.dart';
 import '../despesas/nova_despesa_page.dart';
 import '../despesas/widgets/comprovante_viewer_modal.dart';
 import '../despesas/widgets/despesa_card.dart';
-import '../home/home_viewmodel.dart';
 import 'encerrar_viagem_page.dart';
+import 'widgets/viagem_acerto_card.dart';
 import 'widgets/viagem_bottom_actions.dart';
 import 'widgets/viagem_consumo_card.dart';
+import 'widgets/viagem_meta_performance_card.dart';
 import 'widgets/viagem_odometro_resumo_card.dart';
 import 'widgets/viagem_rota_card.dart';
 
@@ -83,8 +86,8 @@ class _DetalhesViagemPageState extends State<DetalhesViagemPage> {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final homeVM = context.watch<HomeViewModel>();
-    final veiculo = homeVM.veiculo;
+    final authVM = context.watch<AuthViewModel>();
+    final veiculo = authVM.findVehicleById(widget.viagem.veiculoId);
     final despesaVM = context.watch<DespesaViewModel>();
     final isEmAndamento = widget.viagem.status == 'em_andamento';
     final ultimasDespesas = despesaVM.despesas.take(4).toList();
@@ -133,6 +136,10 @@ class _DetalhesViagemPageState extends State<DetalhesViagemPage> {
                       viagem: widget.viagem,
                       veiculo: veiculo,
                     ),
+                    if (isEmAndamento) ...[
+                      const SizedBox(height: AppSpacing.sm),
+                      _buildBannerGpsAuditoria(colors),
+                    ],
                     const SizedBox(height: AppSpacing.md),
 
                     ViagemOdometroResumoCard(
@@ -145,6 +152,18 @@ class _DetalhesViagemPageState extends State<DetalhesViagemPage> {
                     ViagemConsumoCard(
                       viagem: widget.viagem,
                       despesaVM: despesaVM,
+                    ),
+                    if (widget.viagem.metaKmL != null && widget.viagem.metaKmL! > 0) ...[
+                      const SizedBox(height: AppSpacing.md),
+                      ViagemMetaPerformanceCard(
+                        viagem: widget.viagem,
+                        metricas: despesaVM.calcularMetricasConsumo(widget.viagem),
+                      ),
+                    ],
+                    const SizedBox(height: AppSpacing.md),
+                    ViagemAcertoCard(
+                      viagem: widget.viagem,
+                      despesas: despesaVM.despesas,
                     ),
                     const SizedBox(height: AppSpacing.lg),
 
@@ -167,6 +186,87 @@ class _DetalhesViagemPageState extends State<DetalhesViagemPage> {
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildBannerGpsAuditoria(AppColorsExtension colors) {
+    final gps = BackgroundLocationService();
+    return ValueListenableBuilder<bool>(
+      valueListenable: gps.isTrackingNotifier,
+      builder: (context, isTracking, _) {
+        return ValueListenableBuilder<int>(
+          valueListenable: gps.pontosCapturadosNotifier,
+          builder: (context, pontos, _) {
+            return ValueListenableBuilder<String?>(
+              valueListenable: gps.statusMessageNotifier,
+              builder: (context, statusMsg, _) {
+                final ativoNestaViagem = isTracking && gps.activeViagemId == widget.viagem.uuid;
+                final cor = ativoNestaViagem ? colors.success : colors.warning;
+                return Container(
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+                  decoration: BoxDecoration(
+                    color: cor.withValues(alpha: 0.08),
+                    borderRadius: AppRadius.mdRadius,
+                    border: Border.all(color: cor.withValues(alpha: 0.28)),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        ativoNestaViagem ? LucideIcons.navigation : LucideIcons.mapPinOff,
+                        size: 16,
+                        color: cor,
+                      ),
+                      const SizedBox(width: AppSpacing.sm),
+                      Expanded(
+                        child: Text(
+                          ativoNestaViagem
+                              ? 'Auditoria GPS ativa em segundo plano • $pontos ponto(s) registrado(s)'
+                              : (statusMsg ?? 'Auditoria GPS pausada (verifique permissão de localização)'),
+                          style: GoogleFonts.lexend(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w600,
+                            color: colors.textPrimary,
+                          ),
+                        ),
+                      ),
+                      if (!ativoNestaViagem)
+                        TextButton(
+                          onPressed: () async {
+                            final ativou = await gps.sincronizarComViagemAtiva(
+                              widget.viagem.uuid,
+                              solicitarPermissao: true,
+                              abrirConfiguracoesSeNecessario: true,
+                            );
+                            if (!ativou && context.mounted) {
+                              final msg = gps.statusMessageNotifier.value ??
+                                  'Não foi possível ativar o GPS. Verifique as permissões do aparelho.';
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(content: Text(msg)),
+                              );
+                            }
+                          },
+                          style: TextButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                            minimumSize: Size.zero,
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          ),
+                          child: Text(
+                            'Ativar',
+                            style: GoogleFonts.lexend(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.bold,
+                              color: colors.primary,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                );
+              },
+            );
+          },
+        );
+      },
     );
   }
 
@@ -279,6 +379,7 @@ class _DetalhesViagemPageState extends State<DetalhesViagemPage> {
                 ComprovanteViewerModal.show(
                   context,
                   despesa: d,
+                  podeExcluir: widget.viagem.status == 'em_andamento' || d.statusSincronizacao == 'erro_validacao',
                 );
               },
             ),

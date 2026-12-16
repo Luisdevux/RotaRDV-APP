@@ -1,10 +1,12 @@
 // lib/features/home/home_viewmodel.dart
 
+import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:isar/isar.dart';
 import '../../core/database/local_database.dart';
 import '../../core/network/dio_client.dart';
 import '../../models/viagem_collection.dart';
+import '../../services/background_location_service.dart';
 import '../../services/sync_service.dart';
 import '../auth/auth_viewmodel.dart';
 
@@ -83,6 +85,15 @@ class HomeViewModel extends ChangeNotifier {
     todasViagens = viagensLocal;
     ultimasViagens = viagensLocal.take(3).toList();
     notifyListeners();
+
+    // Sincroniza rastreamento GPS em segundo plano com a viagem ativa atual (sem interromper UI)
+    final viagemAtiva = viagensLocal.where((v) => v.status == 'em_andamento').firstOrNull;
+    unawaited(
+      BackgroundLocationService().sincronizarComViagemAtiva(
+        viagemAtiva?.uuid,
+        solicitarPermissao: true,
+      ),
+    );
   }
 
   Future<void> refresh() async {

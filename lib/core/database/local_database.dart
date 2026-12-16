@@ -7,6 +7,9 @@ import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../models/viagem_collection.dart';
 import '../../models/despesa_collection.dart';
+import '../../models/rota_meta_collection.dart';
+import '../../models/jornada_diaria_collection.dart';
+import '../../models/ponto_gps_collection.dart';
 
 // Classe responsável pela inicialização e isolamento do banco de dados local IsarDB por motorista
 class LocalDatabase {
@@ -65,7 +68,13 @@ class LocalDatabase {
 
     final dir = await getApplicationDocumentsDirectory();
     final openedIsar = await Isar.open(
-      [ViagemCollectionSchema, DespesaCollectionSchema],
+      [
+        ViagemCollectionSchema,
+        DespesaCollectionSchema,
+        RotaMetaCollectionSchema,
+        JornadaDiariaCollectionSchema,
+        PontoGpsCollectionSchema,
+      ],
       directory: dir.path,
       name: instanceName,
       inspector: true,
